@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Free ATS Resume Checker — Match Your Resume to a Job</title>
+<meta name="description" content="Paste a job description and see which of its key terms your resume already covers. A free, private, local keyword-gap checker — no AI, nothing uploaded." />
+<meta name="keywords" content="ATS resume checker, resume keyword checker, job description match, resume scanner, resume optimization, keyword gap, tailor resume to job" />
+<meta name="author" content="Dhurta.Org" />
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+<meta name="theme-color" content="#2563eb" />
+<link rel="canonical" href="https://careerstudio.dhurta.org/ats-resume-checker/" />
+<link rel="icon" type="image/svg+xml" href="/icon.svg" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Career Studio" />
+<meta property="og:title" content="Free ATS Resume Checker — Match Your Resume to a Job" />
+<meta property="og:description" content="Paste a job description and see which of its key terms your resume already covers. A free, private, local keyword-gap checker — no AI, nothing uploaded." />
+<meta property="og:url" content="https://careerstudio.dhurta.org/ats-resume-checker/" />
+<meta property="og:image" content="https://careerstudio.dhurta.org/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:locale" content="en_US" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Free ATS Resume Checker — Match Your Resume to a Job" />
+<meta name="twitter:description" content="Paste a job description and see which of its key terms your resume already covers. A free, private, local keyword-gap checker — no AI, nothing uploaded." />
+<meta name="twitter:image" content="https://careerstudio.dhurta.org/og-image.png" />
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Career Studio","item":"https://careerstudio.dhurta.org/"},{"@type":"ListItem","position":2,"name":"Free ATS resume & job-match checker","item":"https://careerstudio.dhurta.org/ats-resume-checker/"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How does the resume checker work?","acceptedAnswer":{"@type":"Answer","text":"It extracts the most salient keywords from a pasted job description, checks each against your full resume text, and reports a coverage score plus matched and missing terms — all locally in your browser."}},{"@type":"Question","name":"Does it use AI or upload my resume?","acceptedAnswer":{"@type":"Answer","text":"No. The analysis is deterministic and runs entirely on your device. Nothing is sent to any server."}},{"@type":"Question","name":"Will a high score guarantee an interview?","acceptedAnswer":{"@type":"Answer","text":"No. Keyword coverage is one useful signal for tailoring; it is a guide, not a guarantee. Only add terms that are genuinely true of you."}},{"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"Yes, completely free with no account."}}]},{"@context":"https://schema.org","@type":"WebApplication","name":"Career Studio","url":"https://careerstudio.dhurta.org/","applicationCategory":"BusinessApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Dhurta.Org","url":"https://dhurta.org/"}}]</script>
+<style>
+:root{--bg:#f7f8fb;--card:#fff;--text:#1a2230;--muted:#5a6678;--faint:#8793a5;--border:#e3e8f0;--accent:#2563eb;--accent-soft:#eaf0fe}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1120;--card:#121c2e;--text:#e9eef6;--muted:#a9b6c9;--faint:#6b7a91;--border:#223047;--accent:#5b8cff;--accent-soft:#16233c}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.65}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:0 20px}
+header.site{border-bottom:1px solid var(--border);background:var(--card)}
+header.site .wrap{display:flex;align-items:center;gap:14px;padding:14px 20px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--text)}
+.brand .mk{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;display:grid;place-items:center;font-weight:700;font-family:Georgia,serif}
+nav.top{margin-left:auto;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+main{padding:34px 0 10px}
+h1{font-size:2.1rem;line-height:1.2;margin:0 0 14px}
+h2{font-size:1.4rem;margin:34px 0 12px}
+p.lead{font-size:1.12rem;color:var(--text)}
+p{color:var(--text)}
+.muted{color:var(--muted)}
+.cta{display:inline-block;background:var(--accent);color:#fff;font-weight:600;padding:12px 22px;border-radius:10px;margin:10px 0 6px}
+.cta:hover{text-decoration:none;opacity:.94}
+ul.feat{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}
+ul.feat li{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:11px 14px}
+ol.steps{padding-left:0;list-style:none;counter-reset:s;display:grid;gap:10px;margin:8px 0}
+ol.steps li{counter-increment:s;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px 12px 50px;position:relative}
+ol.steps li::before{content:counter(s);position:absolute;left:12px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:700;display:grid;place-items:center;font-size:14px}
+.faq{border:1px solid var(--border);border-radius:10px;background:var(--card);padding:4px 16px;margin:8px 0}
+.faq h3{font-size:1.02rem;margin:14px 0 6px}
+.faq p{margin:0 0 14px;color:var(--muted)}
+.related{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.related a{background:var(--card);border:1px solid var(--border);border-radius:999px;padding:7px 14px;font-size:14px;color:var(--text)}
+footer.site{border-top:1px solid var(--border);margin-top:40px;padding:24px 0 40px;color:var(--muted);font-size:14px}
+footer.site .wrap{display:grid;gap:10px}
+footer.site nav{display:flex;flex-wrap:wrap;gap:14px}
+</style>
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a class="brand" href="/"><span class="mk">C</span> Career Studio</a>
+  <nav class="top"><a href="/resume-builder/">online resume builder</a><a href="/cv-maker/">CV maker</a><a href="/cover-letter-generator/">cover letter builder</a><a href="/resume-templates/">resume templates</a><a href="/ats-resume-checker/">ATS resume</a></nav>
+</div></header>
+<div class="wrap"><main>
+  <nav aria-label="Breadcrumb" class="muted" style="font-size:13px;margin-bottom:10px"><a href="/">Home</a> › Free ATS resume &amp; job-match checker</nav>
+  <h1>Free ATS resume &amp; job-match checker</h1>
+  <p class="lead">Career Studio’s Job Match tool is a free, local ATS-style keyword checker. Paste a job description and it extracts the role’s most important terms, then shows which already appear in your resume and which are missing — with a simple coverage score to guide tailoring.</p>
+  <p><a class="cta" href="/">Open Career Studio — it’s free</a></p>
+  <p class="muted">Applicant-tracking systems and recruiters scan for the language of the role. Job Match surfaces that language so you can weave in the terms that genuinely apply to you. It runs entirely in your browser — no AI, no account, nothing uploaded — and it is honest by design: it is a tailoring guide, not a guarantee, and it never invents experience for you.</p>
+
+  <h2>Features</h2>
+  <ul class="feat"><li>Paste any job description and get a coverage score instantly</li><li>Clear lists of matched versus missing key terms</li><li>Understands single words and repeated multi-word phrases (e.g. “project management”)</li><li>Recognises technical tokens like node.js, c++, c# and .net</li><li>Runs locally — no AI, no account, nothing leaves your browser</li><li>The job description is saved with each resume for easy re-tailoring</li></ul>
+
+  <h2>How it works</h2>
+  <ol class="steps"><li><strong>Open Job Match.</strong> In the resume editor, open the Job Match drawer.</li><li><strong>Paste the job.</strong> Drop in the full job description you’re targeting.</li><li><strong>Read the gaps.</strong> See your coverage score and the key terms you’re missing.</li><li><strong>Tailor honestly.</strong> Add the missing terms that truly apply to you, then re-check.</li></ol>
+
+  <h2>Frequently asked questions</h2>
+  <div class="faq"><h3>How does the resume checker work?</h3><p>It extracts the most salient keywords from a pasted job description, checks each against your full resume text, and reports a coverage score plus matched and missing terms — all locally in your browser.</p><h3>Does it use AI or upload my resume?</h3><p>No. The analysis is deterministic and runs entirely on your device. Nothing is sent to any server.</p><h3>Will a high score guarantee an interview?</h3><p>No. Keyword coverage is one useful signal for tailoring; it is a guide, not a guarantee. Only add terms that are genuinely true of you.</p><h3>Is it free?</h3><p>Yes, completely free with no account.</p></div>
+
+  <h2>More free career tools</h2>
+  <div class="related"><a href="/resume-builder/">Free online resume builder</a><a href="/cv-maker/">Free CV maker</a><a href="/cover-letter-generator/">Free cover letter builder</a><a href="/resume-templates/">Free resume templates</a><a href="/portfolio-builder/">Free portfolio builder</a><a href="/personal-website-builder/">Free personal website builder</a><a href="/pdf-editor/">Free online PDF editor &amp; tools</a></div>
+
+  <p style="margin-top:26px"><a class="cta" href="/">Start building — free, private, no sign-up</a></p>
+</main></div>
+<footer class="site"><div class="wrap">
+  <nav><a href="/resume-builder/">Free online resume builder</a><a href="/cv-maker/">Free CV maker</a><a href="/cover-letter-generator/">Free cover letter builder</a><a href="/resume-templates/">Free resume templates</a><a href="/ats-resume-checker/">Free ATS resume &amp; job-match checker</a><a href="/portfolio-builder/">Free portfolio builder</a><a href="/personal-website-builder/">Free personal website builder</a><a href="/pdf-editor/">Free online PDF editor &amp; tools</a></nav>
+  <div>Career Studio is a free, privacy-first app by <a href="https://dhurta.org/" rel="noopener">Dhurta.Org</a>. Everything runs in your browser — no account, nothing uploaded. © 2026 Dhurta.Org.</div>
+</div></footer>
+</body>
+</html>

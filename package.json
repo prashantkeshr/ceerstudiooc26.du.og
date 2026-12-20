@@ -6,7 +6,8 @@
   "description": "Universal Career Studio — a privacy-first, frontend-only resume, CV, and career document creation platform.",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "seo": "node scripts/gen-seo.mjs",
+    "build": "node scripts/gen-seo.mjs && tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

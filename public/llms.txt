@@ -1,0 +1,26 @@
+# Career Studio
+
+> Free, privacy-first web app to build resumes, CVs, cover letters, portfolios and personal websites entirely in the browser. No account, nothing uploaded, works offline (PWA). Exports PDF, Word (.docx), plain text and static websites. Made by Dhurta.Org.
+
+Career Studio keeps professional content separate from design, so one reusable profile powers many tailored documents. All processing is local to the visitor's browser; no data is sent to any server.
+
+## Key pages
+- [Free online resume builder](https://careerstudio.dhurta.org/resume-builder/): Build a professional, ATS-friendly resume free in your browser. 12 templates, live preview, PDF & DOCX export. No account, no uploads — your data stays on your device.
+- [Free CV maker](https://careerstudio.dhurta.org/cv-maker/): Create a professional CV (curriculum vitae) free online. Long-form academic and professional templates, PDF & DOCX export, fully private in your browser. No sign-up.
+- [Free cover letter builder](https://careerstudio.dhurta.org/cover-letter-generator/): Write a tailored cover letter free online. Prefilled from your profile, with length checks and clean PDF & DOCX export. Private, no account, no AI required.
+- [Free resume templates](https://careerstudio.dhurta.org/resume-templates/): 12 free, professional, ATS-friendly resume templates. Single- and two-column designs you can customize live — fonts, colours, layout — then export to PDF or Word.
+- [Free ATS resume & job-match checker](https://careerstudio.dhurta.org/ats-resume-checker/): Paste a job description and see which of its key terms your resume already covers. A free, private, local keyword-gap checker — no AI, nothing uploaded.
+- [Free portfolio builder](https://careerstudio.dhurta.org/portfolio-builder/): Build a professional portfolio of projects and case studies free in your browser. Add images, roles and links, then publish as a static website. Private, no sign-up.
+- [Free personal website builder](https://careerstudio.dhurta.org/personal-website-builder/): Create a personal website or online CV free, with no code. Hero, about, projects and contact sections, 3 themes, then export static HTML/CSS/JS to host anywhere.
+- [Free online PDF editor & tools](https://careerstudio.dhurta.org/pdf-editor/): Edit PDFs free in your browser: reorder, rotate, delete, merge, split, annotate and extract pages, plus OCR and PDF-to-resume. Private — files never leave your device.
+
+## Notable features
+- 12 ATS-friendly resume/CV templates, live customization (fonts, colours, columns, spacing)
+- Cover letter builder with deterministic review checks
+- Job Match: paste a job description to see covered vs missing keywords (local, no AI)
+- PDF Studio: merge, split, rotate, annotate, OCR, PDF-to-resume
+- Portfolio and no-code personal website builder with static export
+- Fully free, private, offline-capable; no sign-up
+
+## Canonical
+- Site: https://careerstudio.dhurta.org/

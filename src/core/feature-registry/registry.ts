@@ -16,7 +16,7 @@ export interface Feature {
 export const FEATURES: Feature[] = [
   { id: 'resume-editor', name: 'Resume editor', status: 'available' },
   { id: 'live-preview', name: 'Live resume preview', status: 'available' },
-  { id: 'templates', name: 'Resume templates', status: 'available', note: '6 distinct templates; architecture supports more.' },
+  { id: 'templates', name: 'Resume templates', status: 'available', note: '12 distinct templates, single- and two-column; fully customizable.' },
   { id: 'template-customize', name: 'Template customization', status: 'available', note: 'Fonts, colors, spacing, heading style, section order & visibility.' },
   { id: 'career-profile', name: 'Career Profile', status: 'available', note: 'Reusable master content for all documents.' },
   { id: 'autosave', name: 'Autosave (IndexedDB)', status: 'available' },
