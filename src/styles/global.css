@@ -369,3 +369,21 @@ button { font-family: inherit; }
    template styles them; underline only so they read as links in print. */
 .paper a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .paper .r-contact a, .paper .r-proj-link { color: inherit; }
+
+/* ===========================================================================
+   Shared read-only resume viewer (standalone page at #/view)
+   =========================================================================== */
+.shared-view { min-height: 100vh; background: var(--bg); display: flex; flex-direction: column; }
+.shared-bar {
+  display: flex; align-items: center; gap: 12px; padding: 10px 18px;
+  border-bottom: 1px solid var(--border); background: var(--surface); position: sticky; top: 0; z-index: 10;
+}
+.shared-brand { display: flex; align-items: center; gap: 8px; font-weight: 800; color: var(--text); text-decoration: none; }
+.shared-logo {
+  width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center;
+  background: var(--accent); color: #fff; font-weight: 800; font-size: 14px;
+}
+.shared-paper { padding: 28px 16px; display: grid; place-items: start center; flex: 1; overflow: auto; }
+.shared-foot { text-align: center; font-size: 12px; padding: 0 16px 28px; }
+.shared-msg { flex: 1; display: grid; place-content: center; text-align: center; gap: 12px; padding: 48px 20px; }
+.shared-msg h2 { margin: 0; }

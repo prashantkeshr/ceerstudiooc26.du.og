@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { SharedResumeView } from './features/resume-studio/SharedResumeView';
 import { AppShell } from './components/layout/AppShell';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { UpdateToast } from './components/UpdateToast';
@@ -18,6 +19,13 @@ const PdfStudio = lazy(() => import('./features/pdf-studio/PdfStudio').then((m) 
 export function App() {
   const { ready } = useStore();
   const location = useLocation();
+
+  // The shared read-only viewer is a standalone page: no app shell, and it does
+  // not wait on the local database (the resume comes from the URL itself).
+  if (location.pathname === '/view') {
+    return <SharedResumeView />;
+  }
+
   return (
     <AppShell>
       {!ready ? (

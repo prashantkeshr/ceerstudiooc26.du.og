@@ -14,6 +14,7 @@ import { analyzeJobMatch, resumeSearchText } from '../../services/quality/jobMat
 import { resumeToText } from '../../services/exports/text';
 import { buildBackup, download, safeFilename } from '../../services/exports/backup';
 import { resumeToDocxBlob, downloadBlob } from '../../services/exports/docx';
+import { encodeShared, toShared, shareUrl } from '../../core/share/encode';
 import { newResumeProject, uid } from '../../core/models/factory';
 import { migrateProject } from '../../core/migrations/migrate';
 import { diffContent } from '../../services/compare/diff';
@@ -70,6 +71,8 @@ export function ResumeStudio() {
   const [showJobMatch, setShowJobMatch] = useState(false);
   const [jobText, setJobText] = useState('');
   const [compareSnap, setCompareSnap] = useState<ResumeSnapshot | null>(null);
+  const [share, setShare] = useState<{ url: string } | null>(null);
+  const [copied, setCopied] = useState(false);
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [pageInfo, setPageInfo] = useState<{ pages: number; overflow: boolean }>({ pages: 1, overflow: false });
@@ -163,8 +166,8 @@ export function ResumeStudio() {
     return () => window.removeEventListener('keydown', onKey);
   }, [undo, redo]);
 
-  const anyOverlay = showChecks || showWriting || showJobMatch || showVersions || showExport || compareSnap !== null;
-  useEscape(anyOverlay, () => { setShowChecks(false); setShowWriting(false); setShowJobMatch(false); setShowVersions(false); setShowExport(false); setCompareSnap(null); });
+  const anyOverlay = showChecks || showWriting || showJobMatch || showVersions || showExport || compareSnap !== null || share !== null;
+  useEscape(anyOverlay, () => { setShowChecks(false); setShowWriting(false); setShowJobMatch(false); setShowVersions(false); setShowExport(false); setCompareSnap(null); setShare(null); });
 
   const findings: Finding[] = useMemo(() => (project ? runResumeChecks(project.data) : []), [project]);
   const issueCount = findings.filter((f) => f.id !== 'ok').length;
@@ -236,6 +239,26 @@ export function ResumeStudio() {
     }));
   };
 
+  const doShare = async () => {
+    if (!project) return;
+    setShowExport(false);
+    setBusy('Building link…');
+    try {
+      const token = await encodeShared(toShared(project.data, project.title));
+      setShare({ url: shareUrl(token) });
+      setCopied(false);
+    } catch {
+      alert('Sorry — could not build a share link for this resume.');
+    } finally {
+      setBusy(null);
+    }
+  };
+  const copyShare = async () => {
+    if (!share) return;
+    try { await navigator.clipboard.writeText(share.url); setCopied(true); setTimeout(() => setCopied(false), 2500); }
+    catch { /* clipboard blocked — the field is selectable as a fallback */ }
+  };
+
   const doPrint = () => { setShowExport(false); setTimeout(() => window.print(), 50); };
   const exportTxt = () => { if (project) download(safeFilename(project.title, 'txt'), resumeToText(project.data), 'text/plain'); setShowExport(false); };
   const exportJson = () => {
@@ -298,7 +321,7 @@ export function ResumeStudio() {
   return (
     <div>
       {/* Toolbar */}
-      <div className="panel-head no-print" style={{ position: 'sticky', top: 53, gap: 10 }}>
+      <div className="panel-head no-print" style={{ position: 'sticky', top: 53, gap: 10, zIndex: 40 }}>
         <Link className="btn btn-sm btn-ghost btn-icon" to="/" aria-label="Back to dashboard"><Icon name="home" /></Link>
         <input
           className="input"
@@ -334,7 +357,8 @@ export function ResumeStudio() {
         <div style={{ position: 'relative' }}>
           <button className="btn btn-sm btn-primary" onClick={() => setShowExport((s) => !s)}><Icon name="download" size={15} /> Export</button>
           {showExport && (
-            <div className="card" style={{ position: 'absolute', right: 0, top: '110%', zIndex: 40, padding: 6, minWidth: 230 }} onMouseLeave={() => setShowExport(false)}>
+            <div className="card" style={{ position: 'absolute', right: 0, top: '110%', zIndex: 60, padding: 6, minWidth: 230 }} onMouseLeave={() => setShowExport(false)}>
+              <button className="btn btn-ghost" style={{ width: '100%', justifyContent: 'flex-start' }} onClick={doShare}><Icon name="share" size={15} /> Share a read-only link</button>
               <button className="btn btn-ghost" style={{ width: '100%', justifyContent: 'flex-start' }} onClick={doPrint}><Icon name="print" size={15} /> Print / Save as PDF</button>
               <button className="btn btn-ghost" style={{ width: '100%', justifyContent: 'flex-start' }} onClick={exportDocx}><Icon name="file" size={15} /> Word document (.docx)</button>
               <button className="btn btn-ghost" style={{ width: '100%', justifyContent: 'flex-start' }} onClick={exportTxt}><Icon name="file" size={15} /> Plain text (.txt)</button>
@@ -550,6 +574,34 @@ export function ResumeStudio() {
           </div>
         );
       })()}
+
+      {/* Share link modal */}
+      {share && (
+        <div role="dialog" aria-modal="true" aria-label="Share resume" className="no-print" onClick={() => setShare(null)}
+          style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.45)', zIndex: 95, display: 'grid', placeItems: 'center', padding: 16 }}>
+          <div className="card" onClick={(e) => e.stopPropagation()} style={{ width: 'min(560px, 100%)', padding: 20 }}>
+            <div className="row" style={{ justifyContent: 'space-between', marginBottom: 6 }}>
+              <h3 style={{ margin: 0 }}>Share a read-only link</h3>
+              <button className="btn btn-sm btn-ghost btn-icon" aria-label="Close" onClick={() => setShare(null)}><Icon name="x" /></button>
+            </div>
+            <p className="muted" style={{ marginTop: 0, fontSize: 13 }}>
+              The whole resume is encoded inside this link — nothing is uploaded and there is no account. Anyone who opens it sees a clean, read-only copy they can print or save as PDF.
+            </p>
+            <div className="field">
+              <input className="input" readOnly value={share.url} onFocus={(e) => e.currentTarget.select()} aria-label="Share link" />
+            </div>
+            <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center', marginTop: 6 }}>
+              <span className="faint" style={{ fontSize: 11.5 }}>
+                {share.url.length > 8000 ? 'This link is long (it includes a photo) — some chat apps may truncate it. Remove the photo in Design for a shorter link.' : `${share.url.length.toLocaleString()} characters`}
+              </span>
+              <div className="row" style={{ gap: 6 }}>
+                <a className="btn btn-sm btn-ghost" href={share.url} target="_blank" rel="noopener noreferrer">Open</a>
+                <button className="btn btn-sm btn-primary" onClick={copyShare}>{copied ? 'Copied!' : 'Copy link'}</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
