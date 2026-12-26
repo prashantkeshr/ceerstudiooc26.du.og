@@ -1,7 +1,10 @@
 import type { ResumeData } from '../../core/models/types';
 import { SECTION_TITLES } from '../../features/resume-studio/sections';
+import { toPlainText } from '../../core/richtext/inline';
 
 // Plain-text export. ATS-friendly, no layout — just readable content.
+// Inline markup (**bold**, *italic*, [label](url)) is flattened; links show the URL.
+const plain = (s: string) => toPlainText(s, { urls: true });
 
 export function resumeToText(data: ResumeData): string {
   const c = data.content;
@@ -25,7 +28,7 @@ export function resumeToText(data: ResumeData): string {
           rule();
           lines.push(SECTION_TITLES.summary.toUpperCase());
           rule();
-          lines.push(c.summary.trim(), '');
+          lines.push(plain(c.summary.trim()), '');
         }
         break;
       case 'experience':
@@ -36,7 +39,7 @@ export function resumeToText(data: ResumeData): string {
           for (const e of c.experience) {
             const span = e.current ? `${e.start} – Present` : [e.start, e.end].filter(Boolean).join(' – ');
             lines.push(`${e.role} — ${e.company}${e.location ? `, ${e.location}` : ''}${span ? `  (${span})` : ''}`);
-            for (const b of e.bullets.filter((x) => x.trim())) lines.push(`  • ${b.trim()}`);
+            for (const b of e.bullets.filter((x) => x.trim())) lines.push(`  • ${plain(b.trim())}`);
             lines.push('');
           }
         }
@@ -49,7 +52,7 @@ export function resumeToText(data: ResumeData): string {
           for (const e of c.education) {
             const span = [e.start, e.end].filter(Boolean).join(' – ');
             lines.push(`${e.degree} — ${e.institution}${span ? `  (${span})` : ''}`);
-            if (e.details.trim()) lines.push(`  ${e.details.trim()}`);
+            if (e.details.trim()) lines.push(`  ${plain(e.details.trim())}`);
             lines.push('');
           }
         }
@@ -70,7 +73,7 @@ export function resumeToText(data: ResumeData): string {
           rule();
           for (const p of c.projects) {
             lines.push(`${p.name}${p.link ? `  (${p.link})` : ''}`);
-            if (p.description.trim()) lines.push(`  ${p.description.trim()}`);
+            if (p.description.trim()) lines.push(`  ${plain(p.description.trim())}`);
             if (p.tech.length) lines.push(`  Tech: ${p.tech.join(', ')}`);
             lines.push('');
           }
@@ -95,7 +98,7 @@ export function resumeToText(data: ResumeData): string {
           rule();
           for (const it of cs.items) {
             lines.push([it.heading, it.subheading, it.date].filter(Boolean).join(' — '));
-            for (const b of it.bullets.filter((x) => x.trim())) lines.push(`  • ${b.trim()}`);
+            for (const b of it.bullets.filter((x) => x.trim())) lines.push(`  • ${plain(b.trim())}`);
             lines.push('');
           }
         }

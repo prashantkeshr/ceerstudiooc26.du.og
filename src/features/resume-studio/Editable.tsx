@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { RichText } from './RichText';
 
 // Inline click-to-edit used directly on the rendered resume. It edits the SAME
 // structured data as the side panel — there is no second copy. Uncontrolled
@@ -13,9 +14,11 @@ interface EditableProps {
   placeholder?: string;
   className?: string;
   as?: 'span' | 'div';
+  /** Render inline markup (**bold**, *italic*, [label](url)) when not editing. */
+  rich?: boolean;
 }
 
-export function Editable({ value, editing, onCommit, multiline = false, placeholder, className, as = 'span' }: EditableProps) {
+export function Editable({ value, editing, onCommit, multiline = false, placeholder, className, as = 'span', rich = false }: EditableProps) {
   const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -27,6 +30,7 @@ export function Editable({ value, editing, onCommit, multiline = false, placehol
 
   if (!editing) {
     const Tag = as;
+    if (rich && value) return <Tag className={className}><RichText text={value} /></Tag>;
     return <Tag className={className}>{value || placeholder || ''}</Tag>;
   }
 

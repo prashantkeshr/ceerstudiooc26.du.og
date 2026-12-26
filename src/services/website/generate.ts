@@ -1,5 +1,6 @@
 import type { PortfolioProject, ResumeContent, WebsiteData } from '../../core/models/types';
 import { FONT_STACK } from '../../features/resume-studio/fonts';
+import { parseInline, hrefOf } from '../../core/richtext/inline';
 
 // ---------------------------------------------------------------------------
 // Static website generator. Produces real, crawlable, semantic HTML plus a
@@ -16,6 +17,17 @@ function href(url: string): string {
   const u = url.trim();
   if (!u) return '';
   return /^https?:\/\//i.test(u) ? u : `https://${u}`;
+}
+
+// HTML-escape, then apply inline markup (**bold**, *italic*, [label](url)).
+export function escInline(s: string): string {
+  return parseInline(s).map((t) => {
+    const safe = esc(t.text);
+    if (t.type === 'bold') return `<strong>${safe}</strong>`;
+    if (t.type === 'italic') return `<em>${safe}</em>`;
+    if (t.type === 'link') return `<a href="${esc(hrefOf(t.url))}" target="_blank" rel="noopener">${safe}</a>`;
+    return safe;
+  }).join('');
 }
 
 function faviconSvg(ch: string, accent: string): string {
@@ -110,13 +122,13 @@ function sectionHtml(key: string, c: ResumeContent, data: WebsiteData, imgSrc: (
       return `<section id="skills"><div class="wrap"><h2>Skills</h2>${c.skills.map((g) => `<div class="skillgroup"><b>${esc(g.name)}</b><div class="skills-grid">${g.skills.map((s) => `<span class="tag">${esc(s)}</span>`).join('')}</div></div>`).join('')}</div></section>`;
     case 'experience':
       if (!c.experience.length) return '';
-      return `<section id="experience"><div class="wrap"><h2>Experience</h2>${c.experience.map((e) => `<div class="item"><h3>${esc(e.role)}${e.company ? ` · ${esc(e.company)}` : ''}</h3><div class="meta">${esc(dateSpan(e.start, e.end, e.current))}${e.location ? ` · ${esc(e.location)}` : ''}</div>${e.bullets.filter((b) => b.trim()).length ? `<ul>${e.bullets.filter((b) => b.trim()).map((b) => `<li>${esc(b)}</li>`).join('')}</ul>` : ''}</div>`).join('')}</div></section>`;
+      return `<section id="experience"><div class="wrap"><h2>Experience</h2>${c.experience.map((e) => `<div class="item"><h3>${esc(e.role)}${e.company ? ` · ${esc(e.company)}` : ''}</h3><div class="meta">${esc(dateSpan(e.start, e.end, e.current))}${e.location ? ` · ${esc(e.location)}` : ''}</div>${e.bullets.filter((b) => b.trim()).length ? `<ul>${e.bullets.filter((b) => b.trim()).map((b) => `<li>${escInline(b)}</li>`).join('')}</ul>` : ''}</div>`).join('')}</div></section>`;
     case 'projects':
       if (!data.projects.length) return '';
       return `<section id="projects"><div class="wrap"><h2>Projects</h2><div class="projects">${data.projects.map((p) => `<article class="card">${p.image ? `<img src="${esc(imgSrc(p))}" alt="${esc(p.title)}">` : ''}<div class="body"><h3>${esc(p.title)}</h3>${p.summary ? `<p class="summary">${esc(p.summary)}</p>` : ''}${p.description ? `<p>${esc(p.description)}</p>` : ''}${p.tech.length ? `<div class="tags">${p.tech.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}<div class="links">${p.link ? `<a href="${esc(href(p.link))}">Link</a>` : ''}${p.repo ? `<a href="${esc(href(p.repo))}">Code</a>` : ''}${p.demo ? `<a href="${esc(href(p.demo))}">Demo</a>` : ''}</div></div></article>`).join('')}</div></div></section>`;
     case 'education':
       if (!c.education.length) return '';
-      return `<section id="education"><div class="wrap"><h2>Education</h2>${c.education.map((e) => `<div class="item"><h3>${esc(e.degree)}${e.institution ? ` · ${esc(e.institution)}` : ''}</h3><div class="meta">${esc(dateSpan(e.start, e.end))}</div>${e.details ? `<p>${esc(e.details)}</p>` : ''}</div>`).join('')}</div></section>`;
+      return `<section id="education"><div class="wrap"><h2>Education</h2>${c.education.map((e) => `<div class="item"><h3>${esc(e.degree)}${e.institution ? ` · ${esc(e.institution)}` : ''}</h3><div class="meta">${esc(dateSpan(e.start, e.end))}</div>${e.details ? `<p>${escInline(e.details)}</p>` : ''}</div>`).join('')}</div></section>`;
     case 'contact': {
       const bits = [c.email && `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`, c.phone && `<span>${esc(c.phone)}</span>`, c.location && `<span>${esc(c.location)}</span>`].filter(Boolean);
       const links = c.links.filter((l) => l.url).map((l) => `<a href="${esc(href(l.url))}">${esc(l.label || l.url)}</a>`);

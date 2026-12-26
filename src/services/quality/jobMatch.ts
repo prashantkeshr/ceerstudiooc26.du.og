@@ -1,4 +1,5 @@
 import type { ResumeContent } from '../../core/models/types';
+import { toPlainText } from '../../core/richtext/inline';
 
 // Deterministic, local job-description keyword match. No AI, nothing leaves the
 // browser. It extracts the most salient terms from a pasted job description and
@@ -68,7 +69,7 @@ export function resumeSearchText(c: ResumeContent): string {
     parts.push(cs.title);
     for (const it of cs.items) parts.push(it.heading, it.subheading, ...it.bullets);
   }
-  return parts.filter(Boolean).join(' \n ').toLowerCase();
+  return toPlainText(parts.filter(Boolean).join(' \n ')).toLowerCase();
 }
 
 /**

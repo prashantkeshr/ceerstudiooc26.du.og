@@ -1,5 +1,6 @@
 import type { ResumeData } from '../../core/models/types';
 import { SECTION_TITLES, isBuiltIn } from '../../features/resume-studio/sections';
+import { parseInline, hrefOf } from '../../core/richtext/inline';
 
 // Real .docx generation, entirely in the browser (no server). The `docx` library
 // is loaded on demand (dynamic import) so it never weighs down the initial load.
@@ -12,19 +13,29 @@ function dateSpan(start: string, end: string, current?: boolean): string {
 }
 
 export async function resumeToDocxBlob(data: ResumeData): Promise<Blob> {
-  const { Document, HeadingLevel, Packer, Paragraph, TextRun } = await import('docx');
+  const { Document, ExternalHyperlink, HeadingLevel, Packer, Paragraph, TextRun } = await import('docx');
   const c = data.content;
+
+  // Convert inline markup (**bold**, *italic*, [label](url)) to docx runs.
+  type Run = InstanceType<typeof TextRun> | InstanceType<typeof ExternalHyperlink>;
+  const inlineRuns = (text: string): Run[] =>
+    parseInline(text).map((t): Run => {
+      if (t.type === 'link') {
+        return new ExternalHyperlink({ children: [new TextRun({ text: t.text, color: '2563EB', underline: {} })], link: hrefOf(t.url) });
+      }
+      return new TextRun({ text: t.text, bold: t.type === 'bold', italics: t.type === 'italic' });
+    });
 
   const sectionTitle = (title: string) =>
     new Paragraph({ heading: HeadingLevel.HEADING_2, spacing: { before: 220, after: 80 }, children: [new TextRun({ text: title.toUpperCase(), bold: true })] });
-  const bullet = (text: string) => new Paragraph({ text, bullet: { level: 0 }, spacing: { after: 20 } });
+  const bullet = (text: string) => new Paragraph({ children: inlineRuns(text), bullet: { level: 0 }, spacing: { after: 20 } });
 
   const sectionParagraphs = (key: string): InstanceType<typeof Paragraph>[] => {
     const out: InstanceType<typeof Paragraph>[] = [];
     switch (key) {
       case 'summary':
         if (!c.summary.trim()) return [];
-        out.push(sectionTitle(SECTION_TITLES.summary), new Paragraph({ text: c.summary.trim() }));
+        out.push(sectionTitle(SECTION_TITLES.summary), new Paragraph({ children: inlineRuns(c.summary.trim()) }));
         break;
       case 'experience':
         if (!c.experience.length) return [];
@@ -48,7 +59,7 @@ export async function resumeToDocxBlob(data: ResumeData): Promise<Blob> {
             new TextRun({ text: e.institution ? ` — ${e.institution}` : '' }),
             new TextRun({ text: `\t${dateSpan(e.start, e.end)}`, italics: true }),
           ] }));
-          if (e.details.trim()) out.push(new Paragraph({ text: e.details.trim() }));
+          if (e.details.trim()) out.push(new Paragraph({ children: inlineRuns(e.details.trim()) }));
         }
         break;
       case 'skills':
@@ -64,7 +75,7 @@ export async function resumeToDocxBlob(data: ResumeData): Promise<Blob> {
             new TextRun({ text: p.name, bold: true }),
             new TextRun({ text: p.link ? `  (${p.link})` : '', color: '2563EB' }),
           ] }));
-          if (p.description.trim()) out.push(new Paragraph({ text: p.description.trim() }));
+          if (p.description.trim()) out.push(new Paragraph({ children: inlineRuns(p.description.trim()) }));
           if (p.tech.length) out.push(new Paragraph({ children: [new TextRun({ text: p.tech.join(' · '), italics: true, color: '666666' })] }));
         }
         break;

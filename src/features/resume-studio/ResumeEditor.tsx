@@ -11,6 +11,19 @@ import type {
 import { uid } from '../../core/models/factory';
 import { fileToResizedDataUrl } from '../../services/images/resize';
 import { Icon } from '../../components/ui/Icon';
+import { toggleBold, toggleItalic, insertLink, onFormatKeyDown } from './format';
+
+function FormatBar({ target, onChange }: { target: React.RefObject<HTMLTextAreaElement | HTMLInputElement>; onChange: (v: string) => void }) {
+  const act = (fn: (el: HTMLTextAreaElement | HTMLInputElement, cb: (v: string) => void) => void) => () => { if (target.current) fn(target.current, onChange); };
+  return (
+    <div className="fmt-bar" role="toolbar" aria-label="Text formatting">
+      <button type="button" className="fmt-btn" title="Bold (Ctrl+B)" aria-label="Bold" onMouseDown={(e) => e.preventDefault()} onClick={act(toggleBold)}><b>B</b></button>
+      <button type="button" className="fmt-btn" title="Italic (Ctrl+I)" aria-label="Italic" onMouseDown={(e) => e.preventDefault()} onClick={act(toggleItalic)}><i>I</i></button>
+      <button type="button" className="fmt-btn" title="Link (Ctrl+K)" aria-label="Insert link" onMouseDown={(e) => e.preventDefault()} onClick={act(insertLink)}><Icon name="link" size={13} /></button>
+      <span className="fmt-hint">select text, then format</span>
+    </div>
+  );
+}
 
 function PhotoField({ value, onChange }: { value?: string; onChange: (v: string) => void }) {
   const ref = useRef<HTMLInputElement>(null);
@@ -49,11 +62,15 @@ function Text({ label, value, onChange, placeholder }: { label: string; value: s
   );
 }
 
-function Area({ label, value, onChange, placeholder, rows = 3 }: { label: string; value: string; onChange: (v: string) => void; placeholder?: string; rows?: number }) {
+function Area({ label, value, onChange, placeholder, rows = 3, rich = false }: { label: string; value: string; onChange: (v: string) => void; placeholder?: string; rows?: number; rich?: boolean }) {
+  const ref = useRef<HTMLTextAreaElement>(null);
   return (
     <div className="field">
       <label>{label}</label>
-      <textarea className="textarea" rows={rows} value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
+      {rich && <FormatBar target={ref} onChange={onChange} />}
+      <textarea ref={ref} className="textarea" rows={rows} value={value} placeholder={placeholder}
+        onChange={(e) => onChange(e.target.value)}
+        onKeyDown={rich ? (e) => onFormatKeyDown(e, onChange) : undefined} />
     </div>
   );
 }
@@ -99,7 +116,10 @@ function Bullets({ bullets, onChange }: { bullets: string[]; onChange: (b: strin
           onDrop={(e) => { if (from.current !== null) { e.preventDefault(); onChange(reorder(bullets, from.current, i)); from.current = null; } }}>
           <span className="drag-handle" draggable aria-hidden title="Drag to reorder"
             onDragStart={(e) => { from.current = i; e.dataTransfer.effectAllowed = 'move'; }} onDragEnd={() => { from.current = null; }}><Icon name="drag" size={14} /></span>
-          <input className="input" value={b} placeholder="Achievement or responsibility…" onChange={(e) => { const n = bullets.slice(); n[i] = e.target.value; onChange(n); }} />
+          <input className="input" value={b} placeholder="Achievement or responsibility…"
+            onChange={(e) => { const n = bullets.slice(); n[i] = e.target.value; onChange(n); }}
+            onKeyDown={(e) => onFormatKeyDown(e, (v) => { const n = bullets.slice(); n[i] = v; onChange(n); })}
+            title="Select text and press Ctrl+B, Ctrl+I or Ctrl+K to format" />
           <button className="btn btn-sm btn-ghost btn-icon" aria-label="Remove bullet" onClick={() => onChange(bullets.filter((_, j) => j !== i))}><Icon name="x" size={15} /></button>
         </div>
       ))}
@@ -199,7 +219,7 @@ export function ResumeEditor({ content, patch }: { content: ResumeContent; patch
 
       {/* Summary */}
       <SectionBox title="Summary">
-        <Area label="Professional summary" rows={5} value={c.summary} onChange={(v) => patch((p) => ({ ...p, summary: v }))} placeholder="2–4 sentences about who you are and what you do." />
+        <Area label="Professional summary" rich rows={5} value={c.summary} onChange={(v) => patch((p) => ({ ...p, summary: v }))} placeholder="2–4 sentences about who you are and what you do." />
       </SectionBox>
 
       {/* Experience */}
@@ -253,7 +273,7 @@ export function ResumeEditor({ content, patch }: { content: ResumeContent; patch
               <Text label="Start" value={e.start} onChange={(v) => updateList('education', c.education.map((x) => x.id === e.id ? { ...x, start: v } : x))} />
               <Text label="End" value={e.end} onChange={(v) => updateList('education', c.education.map((x) => x.id === e.id ? { ...x, end: v } : x))} />
             </div>
-            <Area label="Details" value={e.details} onChange={(v) => updateList('education', c.education.map((x) => x.id === e.id ? { ...x, details: v } : x))} />
+            <Area label="Details" rich value={e.details} onChange={(v) => updateList('education', c.education.map((x) => x.id === e.id ? { ...x, details: v } : x))} />
           </div>
         ))}
         <button className="btn btn-sm btn-primary" onClick={() => updateList('education', [...c.education, { id: uid('edu'), degree: '', institution: '', location: '', start: '', end: '', details: '' }])}><Icon name="plus" size={14} /> Add education</button>
@@ -291,7 +311,7 @@ export function ResumeEditor({ content, patch }: { content: ResumeContent; patch
                 onRemove={() => updateList('projects', c.projects.filter((x) => x.id !== p.id))} />
             </div>
             <Text label="Name" value={p.name} onChange={(v) => updateList('projects', c.projects.map((x) => x.id === p.id ? { ...x, name: v } : x))} />
-            <Area label="Description" value={p.description} onChange={(v) => updateList('projects', c.projects.map((x) => x.id === p.id ? { ...x, description: v } : x))} />
+            <Area label="Description" rich value={p.description} onChange={(v) => updateList('projects', c.projects.map((x) => x.id === p.id ? { ...x, description: v } : x))} />
             <Text label="Link" value={p.link} onChange={(v) => updateList('projects', c.projects.map((x) => x.id === p.id ? { ...x, link: v } : x))} />
             <SkillTags skills={p.tech} onChange={(t) => updateList('projects', c.projects.map((x) => x.id === p.id ? { ...x, tech: t } : x))} />
           </div>

@@ -3,6 +3,7 @@ import type { ResumeContent, ResumeData } from '../../core/models/types';
 import { getTemplate } from './templates/registry';
 import { SECTION_TITLES } from './sections';
 import { Editable } from './Editable';
+import { RichText } from './RichText';
 import { FONT_STACK, ensureFont } from './fonts';
 
 const PAGE_DIMS = {
@@ -56,7 +57,7 @@ function Section({ k, content, isTech, ec }: { k: string; content: ResumeContent
       return (
         <section className="r-section">
           <h2 className="r-sec-title">{SECTION_TITLES.summary}</h2>
-          <Editable as="div" className="r-summary" multiline editing={on} value={c.summary} placeholder="Professional summary…" onCommit={(v) => ec.commit((p) => ({ ...p, summary: v }))} />
+          <Editable as="div" className="r-summary" rich multiline editing={on} value={c.summary} placeholder="Professional summary…" onCommit={(v) => ec.commit((p) => ({ ...p, summary: v }))} />
         </section>
       );
     case 'experience':
@@ -76,7 +77,7 @@ function Section({ k, content, isTech, ec }: { k: string; content: ResumeContent
               {e.location && <div className="r-detail">{e.location}</div>}
               {e.bullets.some((b) => b.trim()) && (
                 <ul className="r-bullets">
-                  {e.bullets.map((b, i) => (b.trim() || on) ? <li key={i}><Editable editing={on} value={b} placeholder="Achievement…" onCommit={(v) => setBullet(e.id, i, v)} /></li> : null)}
+                  {e.bullets.map((b, i) => (b.trim() || on) ? <li key={i}><Editable rich editing={on} value={b} placeholder="Achievement…" onCommit={(v) => setBullet(e.id, i, v)} /></li> : null)}
                 </ul>
               )}
             </div>
@@ -97,7 +98,7 @@ function Section({ k, content, isTech, ec }: { k: string; content: ResumeContent
                 </span>
                 <span className="r-date">{dateSpan(e.start, e.end)}</span>
               </div>
-              {(e.details || on) && <Editable as="div" className="r-detail" editing={on} value={e.details} placeholder="Details…" onCommit={(v) => setEdu(e.id, { details: v })} />}
+              {(e.details || on) && <Editable as="div" className="r-detail" rich editing={on} value={e.details} placeholder="Details…" onCommit={(v) => setEdu(e.id, { details: v })} />}
             </div>
           ))}
         </section>
@@ -127,7 +128,7 @@ function Section({ k, content, isTech, ec }: { k: string; content: ResumeContent
                 <Editable className="r-role" editing={on} value={p.name} placeholder="Project" onCommit={(v) => setProj(p.id, { name: v })} />
                 {p.link && <a className="r-proj-link" href={p.link.startsWith('http') ? p.link : `https://${p.link}`}>{p.link}</a>}
               </div>
-              {(p.description || on) && <Editable as="div" className="r-detail" editing={on} value={p.description} placeholder="Description…" onCommit={(v) => setProj(p.id, { description: v })} />}
+              {(p.description || on) && <Editable as="div" className="r-detail" rich editing={on} value={p.description} placeholder="Description…" onCommit={(v) => setProj(p.id, { description: v })} />}
               {p.tech.length > 0 && <div className="r-tech">{p.tech.join(' · ')}</div>}
             </div>
           ))}
@@ -164,7 +165,7 @@ function Section({ k, content, isTech, ec }: { k: string; content: ResumeContent
                 <span className="r-date">{it.date}</span>
               </div>
               {it.bullets.some((b) => b.trim()) && (
-                <ul className="r-bullets">{it.bullets.filter((b) => b.trim()).map((b, i) => <li key={i}>{b}</li>)}</ul>
+                <ul className="r-bullets">{it.bullets.filter((b) => b.trim()).map((b, i) => <li key={i}><RichText text={b} /></li>)}</ul>
               )}
             </div>
           ))}

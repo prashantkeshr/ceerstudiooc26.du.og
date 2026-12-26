@@ -352,3 +352,20 @@ button { font-family: inherit; }
   }
   @page { margin: 0; }
 }
+
+/* ===========================================================================
+   Inline rich-text formatting toolbar (editor) + rendered marks (preview)
+   =========================================================================== */
+.fmt-bar { display: flex; align-items: center; gap: 4px; margin-bottom: 6px; }
+.fmt-btn {
+  width: 27px; height: 27px; display: grid; place-items: center;
+  border: 1px solid var(--border); border-radius: 6px; background: transparent;
+  color: var(--text); cursor: pointer; font-size: 13px; line-height: 1; padding: 0;
+}
+.fmt-btn:hover { background: var(--surface-2); }
+.fmt-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.fmt-hint { font-size: 11px; color: var(--text-faint); margin-left: 4px; }
+/* Links inside the rendered resume keep the document's ink colour unless the
+   template styles them; underline only so they read as links in print. */
+.paper a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.paper .r-contact a, .paper .r-proj-link { color: inherit; }
