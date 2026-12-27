@@ -14,7 +14,9 @@ import { analyzeJobMatch, resumeSearchText } from '../../services/quality/jobMat
 import { resumeToText } from '../../services/exports/text';
 import { buildBackup, download, safeFilename } from '../../services/exports/backup';
 import { resumeToDocxBlob, downloadBlob } from '../../services/exports/docx';
+import { resumeToStandaloneHtml } from '../../services/exports/standaloneHtml';
 import { encodeShared, toShared, shareUrl } from '../../core/share/encode';
+import { qrSvg } from '../../core/share/qr';
 import { newResumeProject, uid } from '../../core/models/factory';
 import { migrateProject } from '../../core/migrations/migrate';
 import { diffContent } from '../../services/compare/diff';
@@ -73,6 +75,8 @@ export function ResumeStudio() {
   const [compareSnap, setCompareSnap] = useState<ResumeSnapshot | null>(null);
   const [share, setShare] = useState<{ url: string } | null>(null);
   const [copied, setCopied] = useState(false);
+  const [qr, setQr] = useState<{ svg: string; modules: number } | null>(null);
+  const [qrState, setQrState] = useState<'loading' | 'ok' | 'toolong'>('loading');
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [pageInfo, setPageInfo] = useState<{ pages: number; overflow: boolean }>({ pages: 1, overflow: false });
@@ -202,6 +206,23 @@ export function ResumeStudio() {
     return () => { window.clearTimeout(t); ro.disconnect(); };
   }, [project, pageHeightPx, pane]);
 
+  // Build a QR code for the active share link (local, nothing uploaded).
+  useEffect(() => {
+    if (!share) { setQr(null); setQrState('loading'); return; }
+    let alive = true;
+    setQrState('loading');
+    qrSvg(share.url, 240).then((res) => {
+      if (!alive) return;
+      if (res) { setQr(res); setQrState('ok'); } else { setQr(null); setQrState('toolong'); }
+    }).catch(() => { if (alive) { setQr(null); setQrState('toolong'); } });
+    return () => { alive = false; };
+  }, [share]);
+
+  const downloadQr = () => {
+    if (!qr || !project) return;
+    download(safeFilename(`${project.title}-qr`, 'svg'), qr.svg, 'image/svg+xml');
+  };
+
   const fitToPage = () => {
     const paper = previewRef.current?.querySelector('.paper') as HTMLElement | null;
     if (!paper) return;
@@ -275,6 +296,19 @@ export function ResumeStudio() {
       downloadBlob(safeFilename(project.title, 'docx'), blob);
     } catch {
       alert('Sorry — DOCX export failed for this content.');
+    } finally {
+      setBusy(null);
+    }
+  };
+  const exportHtml = async () => {
+    if (!project) return;
+    setShowExport(false);
+    setBusy('Building HTML…');
+    try {
+      const html = await resumeToStandaloneHtml(project.data, project.title);
+      download(safeFilename(project.title, 'html'), html, 'text/html');
+    } catch {
+      alert('Sorry — standalone HTML export failed.');
     } finally {
       setBusy(null);
     }
@@ -360,6 +394,7 @@ export function ResumeStudio() {
             <div className="card" style={{ position: 'absolute', right: 0, top: '110%', zIndex: 60, padding: 6, minWidth: 230 }} onMouseLeave={() => setShowExport(false)}>
               <button className="btn btn-ghost" style={{ width: '100%', justifyContent: 'flex-start' }} onClick={doShare}><Icon name="share" size={15} /> Share a read-only link</button>
               <button className="btn btn-ghost" style={{ width: '100%', justifyContent: 'flex-start' }} onClick={doPrint}><Icon name="print" size={15} /> Print / Save as PDF</button>
+              <button className="btn btn-ghost" style={{ width: '100%', justifyContent: 'flex-start' }} onClick={exportHtml}><Icon name="file" size={15} /> Standalone web page (.html)</button>
               <button className="btn btn-ghost" style={{ width: '100%', justifyContent: 'flex-start' }} onClick={exportDocx}><Icon name="file" size={15} /> Word document (.docx)</button>
               <button className="btn btn-ghost" style={{ width: '100%', justifyContent: 'flex-start' }} onClick={exportTxt}><Icon name="file" size={15} /> Plain text (.txt)</button>
               <button className="btn btn-ghost" style={{ width: '100%', justifyContent: 'flex-start' }} onClick={exportJson}><Icon name="download" size={15} /> Backup this resume (.json)</button>
@@ -590,6 +625,28 @@ export function ResumeStudio() {
             <div className="field">
               <input className="input" readOnly value={share.url} onFocus={(e) => e.currentTarget.select()} aria-label="Share link" />
             </div>
+
+            {/* QR code for the link */}
+            <div className="share-qr">
+              {qrState === 'loading' && <p className="faint" style={{ fontSize: 13 }}>Generating QR code…</p>}
+              {qrState === 'ok' && qr && (
+                <>
+                  <div className="share-qr-img" aria-label="QR code for the share link" dangerouslySetInnerHTML={{ __html: qr.svg }} />
+                  <div className="share-qr-side">
+                    <p className="faint" style={{ fontSize: 12, margin: '0 0 8px' }}>
+                      Scan to open the read-only resume on a phone.{qr.modules >= 120 ? ' This code is dense (the resume is large) — show or print it big, and keep the camera close.' : ''} Removing the photo in Design makes it smaller and easier to scan.
+                    </p>
+                    <button className="btn btn-sm btn-ghost" onClick={downloadQr}><Icon name="download" size={14} /> Download QR (SVG)</button>
+                  </div>
+                </>
+              )}
+              {qrState === 'toolong' && (
+                <p className="faint" style={{ fontSize: 12.5, margin: 0 }}>
+                  This link is too long to turn into a QR code — it carries the whole resume (likely including a photo). Remove the photo in Design, or just share the link above.
+                </p>
+              )}
+            </div>
+
             <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center', marginTop: 6 }}>
               <span className="faint" style={{ fontSize: 11.5 }}>
                 {share.url.length > 8000 ? 'This link is long (it includes a photo) — some chat apps may truncate it. Remove the photo in Design for a shorter link.' : `${share.url.length.toLocaleString()} characters`}

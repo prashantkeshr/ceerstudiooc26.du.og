@@ -387,3 +387,10 @@ button { font-family: inherit; }
 .shared-foot { text-align: center; font-size: 12px; padding: 0 16px 28px; }
 .shared-msg { flex: 1; display: grid; place-content: center; text-align: center; gap: 12px; padding: 48px 20px; }
 .shared-msg h2 { margin: 0; }
+
+/* Share-link QR code (inside the share modal) */
+.share-qr { display: flex; align-items: center; gap: 16px; margin: 12px 0 2px; min-height: 24px; }
+.share-qr-img { flex: 0 0 auto; width: 148px; height: 148px; padding: 8px; background: #fff; border: 1px solid var(--border); border-radius: 10px; }
+.share-qr-img svg { width: 100%; height: 100%; display: block; }
+.share-qr-side { flex: 1; min-width: 0; }
+@media (max-width: 520px) { .share-qr { flex-direction: column; align-items: flex-start; } }
