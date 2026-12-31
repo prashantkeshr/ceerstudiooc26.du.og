@@ -300,6 +300,22 @@ export function ResumeStudio() {
       setBusy(null);
     }
   };
+  const exportPdf = async () => {
+    if (!project) return;
+    setShowExport(false);
+    setBusy('Generating PDF…');
+    try {
+      const { resumeToPdf } = await import('../../services/exports/pdf');
+      const { bytes, droppedNonLatin } = await resumeToPdf(project.data);
+      downloadBlob(safeFilename(project.title, 'pdf'), new Blob([bytes as BlobPart], { type: 'application/pdf' }));
+      if (droppedNonLatin) alert('Heads up: some non-Latin characters (e.g. Hindi) aren’t available in the standard PDF fonts, so they were left out of this vector PDF. Use “Print / Save as PDF” to keep those scripts exactly.');
+    } catch (e) {
+      console.error(e);
+      alert('Sorry — vector PDF export failed. You can use “Print / Save as PDF” instead.');
+    } finally {
+      setBusy(null);
+    }
+  };
   const exportHtml = async () => {
     if (!project) return;
     setShowExport(false);
@@ -393,12 +409,13 @@ export function ResumeStudio() {
           {showExport && (
             <div className="card" style={{ position: 'absolute', right: 0, top: '110%', zIndex: 60, padding: 6, minWidth: 230 }} onMouseLeave={() => setShowExport(false)}>
               <button className="btn btn-ghost" style={{ width: '100%', justifyContent: 'flex-start' }} onClick={doShare}><Icon name="share" size={15} /> Share a read-only link</button>
-              <button className="btn btn-ghost" style={{ width: '100%', justifyContent: 'flex-start' }} onClick={doPrint}><Icon name="print" size={15} /> Print / Save as PDF</button>
+              <button className="btn btn-ghost" style={{ width: '100%', justifyContent: 'flex-start' }} onClick={exportPdf}><Icon name="download" size={15} /> PDF — selectable &amp; ATS-friendly (.pdf)</button>
+              <button className="btn btn-ghost" style={{ width: '100%', justifyContent: 'flex-start' }} onClick={doPrint}><Icon name="print" size={15} /> Print / Save as PDF (exact design)</button>
               <button className="btn btn-ghost" style={{ width: '100%', justifyContent: 'flex-start' }} onClick={exportHtml}><Icon name="file" size={15} /> Standalone web page (.html)</button>
               <button className="btn btn-ghost" style={{ width: '100%', justifyContent: 'flex-start' }} onClick={exportDocx}><Icon name="file" size={15} /> Word document (.docx)</button>
               <button className="btn btn-ghost" style={{ width: '100%', justifyContent: 'flex-start' }} onClick={exportTxt}><Icon name="file" size={15} /> Plain text (.txt)</button>
               <button className="btn btn-ghost" style={{ width: '100%', justifyContent: 'flex-start' }} onClick={exportJson}><Icon name="download" size={15} /> Backup this resume (.json)</button>
-              <p className="muted" style={{ fontSize: 11.5, margin: '6px 8px 2px' }}>PDF uses your browser’s “Save as PDF” (turn OFF headers/footers). DOCX is a clean single-column layout, not the template design.</p>
+              <p className="muted" style={{ fontSize: 11.5, margin: '6px 8px 2px' }}>The <strong>.pdf</strong> export is real selectable text (great for ATS), single-column, generated right here. <strong>Print / Save as PDF</strong> reproduces the exact template design (turn OFF headers/footers). DOCX is a clean single-column layout.</p>
             </div>
           )}
         </div>
