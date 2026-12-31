@@ -327,9 +327,12 @@ function page(n) {
 <meta name="keywords" content="${esc(n.keywords)}" />
 <meta name="author" content="Dhurta.Org" />
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-<meta name="theme-color" content="#2563eb" />
+<meta name="theme-color" content="#0b0b12" />
 <link rel="canonical" href="${url}" />
-<link rel="icon" type="image/svg+xml" href="/icon.svg" />
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Career Studio" />
 <meta property="og:title" content="${esc(n.title)}" />

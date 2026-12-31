@@ -20,7 +20,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Icon name="menu" />
         </button>
         <NavLink to="/" className="brand" onClick={() => setNavOpen(false)}>
-          <span className="brand-mark">C</span>
+          <img className="brand-mark" src={`${import.meta.env.BASE_URL}brand-mark.png`} alt="" width={26} height={26} />
           <span>Career Studio</span>
         </NavLink>
 

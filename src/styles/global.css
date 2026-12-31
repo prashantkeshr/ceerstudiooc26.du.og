@@ -197,8 +197,7 @@ button { font-family: inherit; }
 .brand { display: flex; align-items: center; gap: 9px; font-weight: 800; letter-spacing: -0.01em; color: var(--text); text-decoration: none; }
 .brand-mark {
   width: 26px; height: 26px; border-radius: 7px;
-  background: linear-gradient(135deg, var(--accent), #7c3aed);
-  display: grid; place-items: center; color: #fff; font-size: 14px; font-weight: 900;
+  display: block; object-fit: contain;
 }
 .nav { display: flex; gap: 2px; }
 .nav a {
@@ -380,8 +379,7 @@ button { font-family: inherit; }
 }
 .shared-brand { display: flex; align-items: center; gap: 8px; font-weight: 800; color: var(--text); text-decoration: none; }
 .shared-logo {
-  width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center;
-  background: var(--accent); color: #fff; font-weight: 800; font-size: 14px;
+  width: 26px; height: 26px; border-radius: 7px; display: block; object-fit: contain;
 }
 .shared-paper { padding: 28px 16px; display: grid; place-items: start center; flex: 1; overflow: auto; }
 .shared-foot { text-align: center; font-size: 12px; padding: 0 16px 28px; }

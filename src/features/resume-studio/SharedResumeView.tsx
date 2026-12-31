@@ -42,7 +42,7 @@ export function SharedResumeView() {
   return (
     <div className="shared-view">
       <header className="shared-bar no-print">
-        <Link to="/" className="shared-brand"><span className="shared-logo">C</span> Career Studio</Link>
+        <Link to="/" className="shared-brand"><img className="shared-logo" src={`${import.meta.env.BASE_URL}brand-mark.png`} alt="" width={26} height={26} /> Career Studio</Link>
         <span className="spacer" />
         {state === 'ok' && (
           <button className="btn btn-sm" onClick={() => window.print()}><Icon name="print" size={14} /> Print / Save as PDF</button>

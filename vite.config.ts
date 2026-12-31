@@ -14,17 +14,25 @@ export default defineConfig({
     VitePWA({
       registerType: 'prompt',
       injectRegister: false, // registered manually in UpdateToast for the prompt UI
-      includeAssets: ['icon.svg'],
+      includeAssets: [
+        'favicon.ico', 'favicon.svg', 'favicon-16x16.png', 'favicon-32x32.png', 'favicon-48x48.png',
+        'apple-touch-icon.png', 'brand-mark.png', 'icon-192.png', 'icon-512.png',
+      ],
       manifest: {
-        name: 'Universal Career Studio',
+        name: 'Career Studio by Dhurta',
         short_name: 'Career Studio',
         description: 'Create resumes, CVs, cover letters, portfolios and personal websites — private and offline-capable.',
-        theme_color: '#2563eb',
-        background_color: '#0b1120',
+        theme_color: '#0b0b12',
+        background_color: '#0b0b12',
         display: 'standalone',
         start_url: './',
         scope: './',
-        icons: [{ src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' }],
+        icons: [
+          { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'apple-touch-icon.png', sizes: '180x180', type: 'image/png', purpose: 'any' },
+        ],
       },
       workbox: {
         // App shell + all app chunks cached for offline use. Heavy processing
