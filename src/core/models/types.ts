@@ -152,9 +152,9 @@ export interface ResumeDesign {
 }
 
 export type FontKey =
-  | 'inter' | 'arial' | 'verdana' | 'poppins' | 'montserrat' | 'sourceSans'
+  | 'inter' | 'plusJakarta' | 'arial' | 'verdana' | 'poppins' | 'montserrat' | 'sourceSans'
   | 'georgia' | 'times' | 'garamond' | 'lora' | 'merriweather' | 'robotoSlab'
-  | 'playfair' | 'jetbrains';
+  | 'playfair' | 'jetbrains' | 'noto';
 
 // Built-in, reorderable sections. Custom sections are referenced by their id.
 export type BuiltInSectionKey =
