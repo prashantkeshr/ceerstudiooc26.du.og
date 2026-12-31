@@ -7,7 +7,7 @@ import { buildDocFromBlocks, type ExtractedDoc, type ImportBlock } from './docxI
 // reviewed before anything is created. pdf.js is loaded on demand.
 
 let workerSet = false;
-async function getPdfjs() {
+export async function getPdfjs() {
   const m = await import('pdfjs-dist');
   if (!workerSet) {
     m.GlobalWorkerOptions.workerSrc = workerUrl;
@@ -74,6 +74,10 @@ export async function extractPdfText(file: File): Promise<PdfExtractResult> {
       totalChars += text.length;
     }
   }
+
+  // A LinkedIn export needs column-aware parsing — detect and delegate.
+  const { isLikelyLinkedIn, extractLinkedInPdf } = await import('./linkedinImport');
+  if (isLikelyLinkedIn(lines.map((l) => l.text).join(' '))) return extractLinkedInPdf(file);
 
   const scanned = totalChars < 40 * doc.numPages;
   const heights = lines.map((l) => l.height).sort((a, b) => a - b);

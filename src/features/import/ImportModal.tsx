@@ -98,6 +98,11 @@ export function ImportModal({ source, open, onClose, onCreated }: { source: Sour
               detected sections before anything is created, and can fix everything afterwards in the editor.
             </p>
             {source === 'pdf' && (
+              <p className="faint" style={{ fontSize: 12.5, marginTop: 0, marginBottom: 10 }}>
+                Tip: a <strong>LinkedIn profile PDF</strong> (your profile → More → Save to PDF) is detected automatically — its two columns are separated and sections mapped for you.
+              </p>
+            )}
+            {source === 'pdf' && (
               <label className="row" style={{ gap: 8, fontSize: 13, marginBottom: 10 }}>
                 <input type="checkbox" checked={useOcr} onChange={(e) => setUseOcr(e.target.checked)} />
                 This PDF is scanned — use OCR (downloads a language model on first use; needs internet)

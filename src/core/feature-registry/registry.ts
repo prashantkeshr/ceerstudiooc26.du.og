@@ -42,6 +42,7 @@ export const FEATURES: Feature[] = [
   { id: 'pdf-pages', name: 'PDF Studio — page operations', status: 'available', note: 'View, reorder, rotate, delete, duplicate, extract, merge & split pages; export edited PDF.' },
   { id: 'pdf-annotate', name: 'PDF annotations', status: 'available', note: 'Text, highlight & box overlays baked into the exported PDF (overlay, not text removal).' },
   { id: 'pdf-import', name: 'PDF → resume reconstruction', status: 'partial', note: 'Extracts the PDF text layer into an editable resume with a review step; layout not preserved.' },
+  { id: 'linkedin-import', name: 'LinkedIn PDF import', status: 'partial', note: 'A LinkedIn "Save to PDF" export is auto-detected: the two columns are separated and Summary/Experience/Education/Skills mapped into an editable resume, with a review step. Local only.' },
   { id: 'ocr', name: 'OCR for scanned PDFs', status: 'partial', note: 'Optional, in-browser (tesseract.js); downloads a model on first use and may misread — review required.' },
   { id: 'asset-studio', name: 'Image & asset studio', status: 'available', note: 'Upload, organise & edit images (crop, rotate, flip, resize, round, compress); stored locally.' },
   { id: 'tests', name: 'Automated tests', status: 'available', note: 'Vitest unit suite for the core logic (run: npm test). Playwright e2e planned.' },
