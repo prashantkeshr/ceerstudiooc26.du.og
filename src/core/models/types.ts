@@ -253,6 +253,26 @@ export interface WebsiteData {
 
 export type WebsiteProject = ProjectEnvelope<WebsiteData> & { type: 'website' };
 
+// --- Job application tracker --------------------------------------------
+
+export type ApplicationStatus = 'saved' | 'applied' | 'interview' | 'offer' | 'rejected';
+
+export interface JobApplication {
+  id: ID;
+  company: string;
+  role: string;
+  status: ApplicationStatus;
+  link: string;
+  location: string;
+  /** Free-text salary / CTC note (e.g. "₹18 LPA", "$120k + equity"). */
+  ctc: string;
+  /** Date applied / target date, as a plain string. */
+  appliedOn: string;
+  notes: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
 // --- Cover letters ------------------------------------------------------
 
 export interface CoverLetterDesign {

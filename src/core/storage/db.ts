@@ -1,5 +1,5 @@
 import { openDB, type IDBPDatabase } from 'idb';
-import type { CareerProfile, ProjectEnvelope, StoredAsset } from '../models/types';
+import type { CareerProfile, JobApplication, ProjectEnvelope, StoredAsset } from '../models/types';
 
 // ---------------------------------------------------------------------------
 // IndexedDB is used for all substantial data (the profile and projects).
@@ -9,10 +9,11 @@ import type { CareerProfile, ProjectEnvelope, StoredAsset } from '../models/type
 // ---------------------------------------------------------------------------
 
 const DB_NAME = 'career-studio';
-const DB_VERSION = 2;
+const DB_VERSION = 3;
 const PROFILE_STORE = 'profiles';
 const PROJECT_STORE = 'projects';
 const ASSET_STORE = 'assets';
+const APPLICATION_STORE = 'applications';
 
 let dbPromise: Promise<IDBPDatabase> | null = null;
 
@@ -35,6 +36,10 @@ function getDB(): Promise<IDBPDatabase> {
         if (!db.objectStoreNames.contains(ASSET_STORE)) {
           const store = db.createObjectStore(ASSET_STORE, { keyPath: 'id' });
           store.createIndex('createdAt', 'createdAt');
+        }
+        if (!db.objectStoreNames.contains(APPLICATION_STORE)) {
+          const store = db.createObjectStore(APPLICATION_STORE, { keyPath: 'id' });
+          store.createIndex('updatedAt', 'updatedAt');
         }
       },
     }).catch((err) => {
@@ -106,6 +111,24 @@ export async function saveAsset(asset: StoredAsset): Promise<void> {
 export async function deleteAsset(id: string): Promise<void> {
   const db = await getDB();
   await db.delete(ASSET_STORE, id);
+}
+
+// --- Job applications ---------------------------------------------------
+
+export async function listApplications(): Promise<JobApplication[]> {
+  const db = await getDB();
+  const all = (await db.getAll(APPLICATION_STORE)) as JobApplication[];
+  return all.sort((a, b) => b.updatedAt - a.updatedAt);
+}
+
+export async function saveApplication(app: JobApplication): Promise<void> {
+  const db = await getDB();
+  await db.put(APPLICATION_STORE, app);
+}
+
+export async function deleteApplication(id: string): Promise<void> {
+  const db = await getDB();
+  await db.delete(APPLICATION_STORE, id);
 }
 
 /** Replace the entire dataset (used by backup restore). */
