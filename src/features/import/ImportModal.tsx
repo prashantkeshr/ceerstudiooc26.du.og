@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { takeResume } from '../../connect/diya';
 import { extractDocx, buildContentFromExtraction, type ExtractedDoc, type SectionKeyGuess } from '../../services/imports/docxImport';
 import { extractPdfText, extractPdfViaOcr } from '../../services/imports/pdfImport';
 import { newResumeProject } from '../../core/models/factory';
@@ -30,6 +31,11 @@ export function ImportModal({ source, open, onClose, onCreated }: { source: Sour
   const close = () => { reset(); setUseOcr(false); onClose(); };
 
   useEscape(open, close);
+
+  useEffect(() => {
+    const file = open ? takeResume(source) : null;
+    if (file) void onFile(file);
+  }, [open]);
 
   if (!open) return null;
 

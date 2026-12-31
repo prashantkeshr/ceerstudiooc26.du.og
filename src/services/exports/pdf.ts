@@ -1,4 +1,4 @@
-import type { ResumeData, FontKey } from '../../core/models/types';
+import type { ResumeData, CoverLetterData, FontKey } from '../../core/models/types';
 import { SECTION_TITLES, isBuiltIn } from '../../features/resume-studio/sections';
 import { parseInline, hrefOf } from '../../core/richtext/inline';
 import { FONTS } from '../../features/resume-studio/fonts';
@@ -272,6 +272,100 @@ export async function resumeToPdf(data: ResumeData): Promise<PdfResult> {
   };
 
   for (const key of data.sectionOrder.filter((k) => !data.hiddenSections.includes(k))) section(key);
+
+  const bytes = await doc.save();
+  return { bytes, droppedNonLatin: dropped };
+}
+
+// ---------------------------------------------------------------------------
+// Cover-letter vector PDF — same engine, a simple business-letter layout.
+// ---------------------------------------------------------------------------
+export async function coverLetterToPdf(data: CoverLetterData): Promise<PdfResult> {
+  const { PDFDocument, StandardFonts, rgb } = await import('pdf-lib');
+  const d = data.design;
+  const doc = await PDFDocument.create();
+  doc.setTitle(data.subject ? `Cover letter — ${data.subject}` : 'Cover letter');
+  doc.setCreator('Career Studio by Dhurta');
+
+  const fam = pdfFamily(d.fontFamily);
+  const map: Record<PdfFamily, [keyof typeof StandardFonts, keyof typeof StandardFonts]> = {
+    Helvetica: ['Helvetica', 'HelveticaBold'],
+    Times: ['TimesRoman', 'TimesRomanBold'],
+    Courier: ['Courier', 'CourierBold'],
+  };
+  const [reg, bold] = await Promise.all(map[fam].map((n) => doc.embedFont(StandardFonts[n])));
+
+  const [W, H] = d.pageSize === 'letter' ? [612, 792] : [595.28, 841.89];
+  const margin = 58;
+  const contentW = W - margin * 2;
+  const scale = Math.min(1.15, Math.max(0.85, d.fontScale || 1));
+  const body = 10.5 * scale;
+  const lh = body * Math.min(1.9, Math.max(1.2, d.lineHeight || 1.5));
+  const accent = rgb(...hexToRgb(d.accent));
+  const textCol = rgb(0.14, 0.16, 0.2);
+  const faint = rgb(0.42, 0.45, 0.5);
+
+  let dropped = false;
+  const san = (s: string): string => {
+    let out = '';
+    for (const ch of (s ?? '').normalize('NFC')) {
+      if (ch === '\t') { out += ' '; continue; }
+      if (WINANSI.test(ch)) out += ch; else dropped = true;
+    }
+    return out;
+  };
+
+  let page = doc.addPage([W, H]);
+  let y = H - margin;
+  const ensure = (h: number) => { if (y - h < margin) { page = doc.addPage([W, H]); y = H - margin; } };
+
+  function line(text: string, opts: { size?: number; font?: typeof reg; color?: ReturnType<typeof rgb>; gap?: number } = {}) {
+    const size = opts.size ?? body;
+    const font = opts.font ?? reg;
+    const color = opts.color ?? textCol;
+    const words = san(text).split(/\s+/).filter(Boolean);
+    let cur = '';
+    const flush = () => {
+      ensure(lh); y -= lh;
+      page.drawText(cur, { x: margin, y: y + lh - size * 1.02, size, font, color });
+      cur = '';
+    };
+    if (words.length === 0) { ensure(lh); y -= lh; return; }
+    for (const w of words) {
+      const trial = cur ? `${cur} ${w}` : w;
+      if (font.widthOfTextAtSize(trial, size) > contentW && cur) { flush(); cur = w; } else cur = trial;
+    }
+    if (cur) flush();
+    if (opts.gap) y -= opts.gap;
+  }
+  const blank = (h = lh * 0.6) => { y -= h; };
+
+  // Sender
+  const s = data.sender;
+  if (s.name) line(s.name, { font: bold, size: body * 1.25, color: textCol, gap: 1 });
+  if (s.title) line(s.title, { color: accent });
+  const contact = [s.email, s.phone, s.location, s.website].filter(Boolean).join('  •  ');
+  if (contact) line(contact, { size: body * 0.92, color: faint });
+  blank();
+
+  if (data.date) { line(data.date, { size: body * 0.95, color: faint }); blank(); }
+
+  // Recipient
+  const r = data.recipient;
+  for (const t of [r.name, r.title, r.company, r.address].filter(Boolean)) line(t);
+  if (r.name || r.title || r.company || r.address) blank();
+
+  if (data.subject) { line(`Re: ${data.subject}`, { font: bold }); blank(lh * 0.4); }
+  if (data.salutation) { line(data.salutation); blank(lh * 0.3); }
+
+  for (const para of data.body) {
+    if (para.trim()) { line(para.trim()); blank(lh * 0.5); }
+    else blank(lh * 0.4);
+  }
+
+  blank(lh * 0.3);
+  if (data.closing) line(data.closing);
+  if (data.signature) { blank(lh * 0.6); line(data.signature, { font: bold }); }
 
   const bytes = await doc.save();
   return { bytes, droppedNonLatin: dropped };

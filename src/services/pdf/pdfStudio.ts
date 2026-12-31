@@ -1,3 +1,4 @@
+import { tellDiya } from '../../connect/diya';
 import * as pdfjsLib from 'pdfjs-dist';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
@@ -143,6 +144,7 @@ export async function buildPdf(
 export function downloadBytes(filename: string, bytes: Uint8Array): void {
   const copy = bytes.slice();
   const blob = new Blob([copy], { type: 'application/pdf' });
+  tellDiya(blob, filename);
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;

@@ -1,4 +1,5 @@
-import type { ResumeData } from '../../core/models/types';
+import type { ResumeData, FontKey } from '../../core/models/types';
+import { collectFontFaces, facesToDataUrlCss, stripFontFaces } from './fontEmbed';
 
 // ---------------------------------------------------------------------------
 // "Publish as standalone HTML": render the resume to a single, fully offline
@@ -37,7 +38,13 @@ export async function resumeToStandaloneHtml(data: ResumeData, title: string): P
 
   // Read-only render (editing off, no commit) — identical markup to the preview.
   const paper = renderToStaticMarkup(React.createElement(ResumePreview, { data }));
-  const css = collectCss();
+
+  // Inline only the fonts this resume uses as base64, and drop the app's
+  // external @font-face rules, so the file renders identically fully offline.
+  const usedFonts = Array.from(new Set([data.design.fontFamily, data.design.headingFont].filter(Boolean) as FontKey[]));
+  let embeddedFontCss = '';
+  try { embeddedFontCss = facesToDataUrlCss(await collectFontFaces(usedFonts)); } catch { /* keep going without embedded fonts */ }
+  const css = stripFontFaces(collectCss()) + '\n' + embeddedFontCss;
 
   return `<!doctype html>
 <html lang="en">

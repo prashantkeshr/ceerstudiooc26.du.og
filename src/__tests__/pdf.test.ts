@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import type { ResumeData } from '../core/models/types';
+import type { ResumeData, CoverLetterData } from '../core/models/types';
 import { newResumeProject } from '../core/models/factory';
-import { resumeToPdf } from '../services/exports/pdf';
+import { resumeToPdf, coverLetterToPdf } from '../services/exports/pdf';
 
 function sample(summary: string): ResumeData {
   const data = newResumeProject({ title: 'Test', templateId: 'modern' }).data;
@@ -41,5 +41,29 @@ describe('vector PDF export', () => {
     data.design.pageSize = 'letter';
     const { bytes } = await resumeToPdf(data);
     expect(head(bytes)).toBe('%PDF-');
+  });
+});
+
+function letter(subject: string): CoverLetterData {
+  return {
+    design: { accent: '#2563eb', fontFamily: 'georgia', fontScale: 1, lineHeight: 1.5, pageSize: 'a4' },
+    sender: { name: 'Ada Lovelace', title: 'Engineer', email: 'ada@example.com', phone: '555', location: 'London', website: '' },
+    recipient: { name: 'Hiring Manager', title: '', company: 'Analytical Engines', address: '' },
+    date: '1 January 2027', subject, salutation: 'Dear Hiring Manager,',
+    body: ['I am excited to apply for this role.', '', 'My work speaks for itself.'],
+    closing: 'Sincerely,', signature: 'Ada Lovelace',
+  };
+}
+
+describe('cover letter vector PDF', () => {
+  it('produces a valid PDF', async () => {
+    const { bytes, droppedNonLatin } = await coverLetterToPdf(letter('Senior Engineer'));
+    expect(head(bytes)).toBe('%PDF-');
+    expect(bytes.length).toBeGreaterThan(800);
+    expect(droppedNonLatin).toBe(false);
+  });
+  it('flags non-Latin content', async () => {
+    const { droppedNonLatin } = await coverLetterToPdf(letter('करियर'));
+    expect(droppedNonLatin).toBe(true);
   });
 });

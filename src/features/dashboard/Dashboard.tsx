@@ -1,4 +1,5 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { waitingKind } from '../../connect/diya';
 import { useNavigate } from 'react-router-dom';
 import { useStore } from '../../state/store';
 import { TEMPLATES } from '../resume-studio/templates/registry';
@@ -32,6 +33,18 @@ export function Dashboard() {
   const [pickOpen, setPickOpen] = useState(false);
   const [importDocx, setImportDocx] = useState(false);
   const [importPdf, setImportPdf] = useState(false);
+
+  // A file handed over by Diya opens the matching import window
+  useEffect(() => {
+    const open = () => {
+      const kind = waitingKind();
+      if (kind === 'docx') setImportDocx(true);
+      if (kind === 'pdf') setImportPdf(true);
+    };
+    open();
+    window.addEventListener('diya-resume', open);
+    return () => window.removeEventListener('diya-resume', open);
+  }, []);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const [restoreMsg, setRestoreMsg] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);

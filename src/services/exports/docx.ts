@@ -1,3 +1,4 @@
+import { tellDiya } from '../../connect/diya';
 import type { ResumeData } from '../../core/models/types';
 import { SECTION_TITLES, isBuiltIn } from '../../features/resume-studio/sections';
 import { parseInline, hrefOf } from '../../core/richtext/inline';
@@ -128,6 +129,7 @@ export async function resumeToDocxBlob(data: ResumeData): Promise<Blob> {
 }
 
 export function downloadBlob(filename: string, blob: Blob): void {
+  tellDiya(blob, filename);
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;

@@ -1,5 +1,6 @@
 import type { PortfolioProject, ResumeContent, WebsiteData } from '../../core/models/types';
 import { FONT_STACK } from '../../features/resume-studio/fonts';
+import { collectFontFaces, facesToFileCss } from '../exports/fontEmbed';
 import { parseInline, hrefOf } from '../../core/richtext/inline';
 
 // ---------------------------------------------------------------------------
@@ -269,8 +270,19 @@ Open \`index.html\` directly in a browser to preview offline.
 export async function zipSite(data: WebsiteData, siteName: string): Promise<Blob> {
   const { default: JSZip } = await import('jszip');
   const zip = new JSZip();
+
+  // Bundle the theme font so the exported site renders identically offline,
+  // with @font-face prepended to styles.css pointing at the local files.
+  let faceCss = '';
+  try {
+    const faces = await collectFontFaces([data.theme.font]);
+    for (const f of faces) zip.file(`fonts/${f.filename}`, f.bytes);
+    faceCss = facesToFileCss(faces, 'fonts');
+  } catch { /* system fallback fonts if unavailable */ }
+
   for (const f of generateSiteFiles(data, siteName)) {
-    if (f.base64 !== undefined) zip.file(f.path, f.base64, { base64: true });
+    if (f.path === 'styles.css' && faceCss) zip.file(f.path, `${faceCss}\n${f.text ?? ''}`);
+    else if (f.base64 !== undefined) zip.file(f.path, f.base64, { base64: true });
     else zip.file(f.path, f.text ?? '');
   }
   return zip.generateAsync({ type: 'blob' });

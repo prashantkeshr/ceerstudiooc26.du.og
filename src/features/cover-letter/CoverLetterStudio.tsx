@@ -124,6 +124,15 @@ export function CoverLetterStudio() {
   const doPrint = () => { setShowExport(false); setTimeout(() => window.print(), 50); };
   const exportTxt = () => { download(safeFilename(project.title, 'txt'), coverLetterToText(d), 'text/plain'); setShowExport(false); };
   const exportJson = () => { download(safeFilename(project.title, 'json'), JSON.stringify(buildBackup(profile, [project as ProjectEnvelope]), null, 2)); setShowExport(false); };
+  const exportPdf = async () => {
+    setShowExport(false); setBusy('Generating PDF…');
+    try {
+      const { coverLetterToPdf } = await import('../../services/exports/pdf');
+      const { bytes, droppedNonLatin } = await coverLetterToPdf(d);
+      downloadBlob(safeFilename(project.title, 'pdf'), new Blob([bytes as BlobPart], { type: 'application/pdf' }));
+      if (droppedNonLatin) alert('Heads up: some non-Latin characters (e.g. Hindi) aren’t in the standard PDF fonts, so they were left out. Use “Print / Save as PDF” to keep those scripts.');
+    } catch { alert('Sorry — vector PDF export failed. You can use “Print / Save as PDF” instead.'); } finally { setBusy(null); }
+  };
   const exportDocx = async () => {
     setShowExport(false); setBusy('Generating DOCX…');
     try { downloadBlob(safeFilename(project.title, 'docx'), await coverLetterToDocxBlob(d)); }
@@ -163,7 +172,8 @@ export function CoverLetterStudio() {
           <button className="btn btn-sm btn-primary" onClick={() => setShowExport((s) => !s)}><Icon name="download" size={15} /> Export</button>
           {showExport && (
             <div className="card" style={{ position: 'absolute', right: 0, top: '110%', zIndex: 40, padding: 6, minWidth: 220 }} onMouseLeave={() => setShowExport(false)}>
-              <button className="btn btn-ghost" style={{ width: '100%', justifyContent: 'flex-start' }} onClick={doPrint}><Icon name="print" size={15} /> Print / Save as PDF</button>
+              <button className="btn btn-ghost" style={{ width: '100%', justifyContent: 'flex-start' }} onClick={exportPdf}><Icon name="download" size={15} /> PDF — selectable (.pdf)</button>
+              <button className="btn btn-ghost" style={{ width: '100%', justifyContent: 'flex-start' }} onClick={doPrint}><Icon name="print" size={15} /> Print / Save as PDF (exact design)</button>
               <button className="btn btn-ghost" style={{ width: '100%', justifyContent: 'flex-start' }} onClick={exportDocx}><Icon name="file" size={15} /> Word (.docx)</button>
               <button className="btn btn-ghost" style={{ width: '100%', justifyContent: 'flex-start' }} onClick={exportTxt}><Icon name="file" size={15} /> Plain text (.txt)</button>
               <button className="btn btn-ghost" style={{ width: '100%', justifyContent: 'flex-start' }} onClick={exportJson}><Icon name="download" size={15} /> Backup (.json)</button>

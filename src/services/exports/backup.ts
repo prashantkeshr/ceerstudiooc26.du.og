@@ -1,3 +1,4 @@
+import { tellDiya } from '../../connect/diya';
 import type { BackupPackage, CareerProfile, ProjectEnvelope } from '../../core/models/types';
 import { SCHEMA_VERSION } from '../../core/models/types';
 
@@ -62,6 +63,7 @@ export function parseBackup(text: string): ParseResult {
 
 export function download(filename: string, text: string, mime = 'application/json'): void {
   const blob = new Blob([text], { type: `${mime};charset=utf-8` });
+  tellDiya(blob, filename);
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
