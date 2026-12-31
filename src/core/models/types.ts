@@ -110,6 +110,15 @@ export interface PortfolioProject {
   image: string;
 }
 
+/** A saved variant of the profile's content — e.g. a "Backend" or "Leadership"
+ * persona — that can be loaded back over the live profile at any time. */
+export interface PersonaKit {
+  id: ID;
+  name: string;
+  savedAt: number;
+  content: ResumeContent;
+}
+
 /** The master reusable profile. Structurally a superset of ResumeContent. */
 export interface CareerProfile extends ResumeContent {
   id: ID;
@@ -117,6 +126,8 @@ export interface CareerProfile extends ResumeContent {
   portfolioProjects: PortfolioProject[];
   /** Optional shared brand identity, synced across all documents on demand. */
   brand?: BrandKit;
+  /** Optional saved content variants the user can switch between. */
+  personas?: PersonaKit[];
   updatedAt: number;
 }
 

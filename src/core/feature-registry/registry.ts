@@ -20,6 +20,7 @@ export const FEATURES: Feature[] = [
   { id: 'template-customize', name: 'Template customization', status: 'available', note: 'Fonts, colors, spacing, heading style, section order & visibility.' },
   { id: 'career-profile', name: 'Career Profile', status: 'available', note: 'Reusable master content for all documents.' },
   { id: 'brand-kit', name: 'Brand Kit (sync across documents)', status: 'available', note: 'Define accent colour + heading/body fonts + page size + photo once; new documents start on-brand and one click syncs every existing resume, cover letter & website. Changes look only, never content.' },
+  { id: 'persona-kits', name: 'Persona Kits', status: 'available', note: 'Save your profile content as named personas (Backend, Leadership…) and switch between them. Loading a persona swaps content only — brand, portfolio and other personas stay put.' },
   { id: 'offline-fonts', name: 'Offline bundled fonts', status: 'available', note: 'All document fonts (incl. Noto Sans Devanagari for Hindi) are self-hosted WOFF2 — identical rendering offline, zero external font-CDN calls.' },
   { id: 'autosave', name: 'Autosave (IndexedDB)', status: 'available' },
   { id: 'pdf-export', name: 'PDF export (exact design)', status: 'available', note: 'Via the browser print engine (Save as PDF); preview matches output.' },
