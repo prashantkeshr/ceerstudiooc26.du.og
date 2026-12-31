@@ -195,6 +195,15 @@ export function WebsiteStudio() {
                 {FONTS.map((f) => <option key={f.key} value={f.key}>{f.label}</option>)}
               </select>
             </div>
+            <div className="field" style={{ marginTop: 8 }}>
+              <label>Motion</label>
+              <select className="select" value={d.theme.motion ?? 'subtle'} onChange={(e) => setD({ theme: { ...d.theme, motion: e.target.value as 'none' | 'subtle' | 'dynamic' } })}>
+                <option value="none">None (static)</option>
+                <option value="subtle">Subtle — fade sections in on scroll</option>
+                <option value="dynamic">Dynamic — animated hero, hover effects</option>
+              </select>
+              <p className="faint" style={{ fontSize: 11, margin: '4px 0 0' }}>Respects the visitor’s “reduced motion” setting automatically.</p>
+            </div>
             <label className="row" style={{ gap: 8, fontSize: 14, marginTop: 6 }}>
               <input type="checkbox" checked={d.theme.dark} onChange={(e) => setD({ theme: { ...d.theme, dark: e.target.checked } })} /> Dark theme
             </label>

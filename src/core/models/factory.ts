@@ -112,7 +112,7 @@ export function newWebsiteProject(opts: {
   const content = contentFromProfile(opts.profile);
   const data: WebsiteData = {
     templateId: opts.templateId,
-    theme: { accent: '#2563eb', font: 'inter', dark: false },
+    theme: { accent: '#2563eb', font: 'inter', dark: false, motion: 'subtle' },
     hero: {
       headline: opts.profile.fullName ? `Hi, I’m ${opts.profile.fullName.split(' ')[0]}.` : 'Hi, I’m …',
       tagline: opts.profile.title || 'Your professional tagline',

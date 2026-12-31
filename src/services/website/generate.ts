@@ -99,12 +99,37 @@ footer{border-top:1px solid var(--border);padding:28px 0;color:var(--soft);font-
 .site-minimal .hero{padding:96px 0 40px}
 .site-minimal section h2{color:var(--soft)}
 @media(max-width:720px){.site-sidebar .layout{grid-template-columns:1fr}.site-sidebar .side{position:static;height:auto;border-right:none;border-bottom:1px solid var(--border)}.site-sidebar .site-nav{display:block}}
-`;
+${motionCss(t)}`;
+}
+
+// Premium motion presets. Reveal styles only apply once the script adds `.js`
+// to <body>, so the site is fully visible with JavaScript disabled, and all
+// motion is gated behind prefers-reduced-motion for accessibility.
+function motionCss(t: WebsiteData['theme']): string {
+  const m = t.motion ?? 'subtle';
+  if (m === 'none') return '';
+  const dist = m === 'dynamic' ? 26 : 14;
+  const dur = m === 'dynamic' ? '.7s' : '.5s';
+  return `@media(prefers-reduced-motion:no-preference){`
+    + `.js [data-reveal]{opacity:0;transform:translateY(${dist}px);transition:opacity ${dur} ease,transform ${dur} cubic-bezier(.2,.7,.2,1)}`
+    + `.js [data-reveal].is-visible{opacity:1;transform:none}`
+    + `.card{transition:transform .25s ease,box-shadow .25s ease}`
+    + `.card:hover{transform:translateY(-4px);box-shadow:0 12px 30px rgba(0,0,0,.14)}`
+    + (m === 'dynamic'
+      ? `.hero h1{animation:cs-rise .8s cubic-bezier(.2,.7,.2,1) both}@keyframes cs-rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}`
+        + `.tag{transition:transform .2s ease,background .2s ease}.tag:hover{transform:translateY(-2px);background:var(--accent);color:#fff}`
+        + `.site-nav a{transition:color .2s,background .2s}`
+      : '')
+    + `}`;
 }
 
 // --- Script (progressive enhancement only) ------------------------------
 export function buildScript(): string {
-  return `document.querySelectorAll('.site-nav a[href^="#"]').forEach(function(a){a.addEventListener('click',function(e){var el=document.querySelector(a.getAttribute('href'));if(el){e.preventDefault();el.scrollIntoView({behavior:'smooth'});}});});`;
+  return `document.body.classList.add('js');`
+    + `document.querySelectorAll('.site-nav a[href^="#"]').forEach(function(a){a.addEventListener('click',function(e){var el=document.querySelector(a.getAttribute('href'));if(el){e.preventDefault();el.scrollIntoView({behavior:'smooth'});}});});`
+    + `var rv=document.querySelectorAll('[data-reveal]');`
+    + `if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add('is-visible');io.unobserve(en.target);}});},{rootMargin:'0px 0px -8% 0px',threshold:0.06});rv.forEach(function(el){io.observe(el);});}`
+    + `else{rv.forEach(function(el){el.classList.add('is-visible');});}`;
 }
 
 // --- Body ---------------------------------------------------------------
@@ -147,8 +172,8 @@ export function buildBody(data: WebsiteData, imgSrc: (p: PortfolioProject) => st
   const navLinks = visible.map((s) => `<a href="#${s.key}">${s.key[0].toUpperCase() + s.key.slice(1)}</a>`).join('');
   const contactTop = [c.email && `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`, ...c.links.filter((l) => l.url).map((l) => `<a href="${esc(href(l.url))}">${esc(l.label || l.url)}</a>`)].filter(Boolean).join('');
   const avatar = data.theme.showPhoto && c.photo ? `<img class="hero-avatar" src="${c.photo}" alt="${esc(c.fullName)}">` : '';
-  const hero = `<header class="hero"><div class="wrap">${avatar}<h1>${esc(data.hero.headline)}</h1><p class="tagline">${esc(data.hero.tagline)}</p><div class="contact">${contactTop}</div></div></header>`;
-  const sectionsHtml = visible.map((s) => sectionHtml(s.key, c, data, imgSrc)).join('\n');
+  const hero = `<header class="hero" data-reveal><div class="wrap">${avatar}<h1>${esc(data.hero.headline)}</h1><p class="tagline">${esc(data.hero.tagline)}</p><div class="contact">${contactTop}</div></div></header>`;
+  const sectionsHtml = visible.map((s) => sectionHtml(s.key, c, data, imgSrc)).join('\n').replace(/<section /g, '<section data-reveal ');
   const year = new Date().getFullYear();
   const footer = `<footer><div class="wrap">© ${year} ${esc(c.fullName || '')} · Built with Career Studio</div></footer>`;
 

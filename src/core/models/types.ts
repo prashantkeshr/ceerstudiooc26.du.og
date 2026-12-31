@@ -241,7 +241,7 @@ export interface WebsiteSEO {
 
 export interface WebsiteData {
   templateId: string;
-  theme: { accent: string; font: FontKey; dark: boolean; showPhoto?: boolean };
+  theme: { accent: string; font: FontKey; dark: boolean; showPhoto?: boolean; motion?: 'none' | 'subtle' | 'dynamic' };
   hero: { headline: string; tagline: string };
   about: string;
   sections: WebsiteSectionCfg[];
