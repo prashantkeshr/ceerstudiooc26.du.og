@@ -11,6 +11,7 @@ import { Icon } from '../../components/ui/Icon';
 import { runResumeChecks, type Finding } from '../../services/quality/checks';
 import { runWritingChecks, type WritingFinding } from '../../services/quality/writing';
 import { analyzeJobMatch, resumeSearchText } from '../../services/quality/jobMatch';
+import { atsReport } from '../../services/quality/atsReport';
 import { resumeToText } from '../../services/exports/text';
 import { buildBackup, download, safeFilename } from '../../services/exports/backup';
 import { resumeToDocxBlob, downloadBlob } from '../../services/exports/docx';
@@ -71,6 +72,7 @@ export function ResumeStudio() {
   const [showVersions, setShowVersions] = useState(false);
   const [showWriting, setShowWriting] = useState(false);
   const [showJobMatch, setShowJobMatch] = useState(false);
+  const [showAts, setShowAts] = useState(false);
   const [jobText, setJobText] = useState('');
   const [compareSnap, setCompareSnap] = useState<ResumeSnapshot | null>(null);
   const [share, setShare] = useState<{ url: string } | null>(null);
@@ -170,10 +172,11 @@ export function ResumeStudio() {
     return () => window.removeEventListener('keydown', onKey);
   }, [undo, redo]);
 
-  const anyOverlay = showChecks || showWriting || showJobMatch || showVersions || showExport || compareSnap !== null || share !== null;
-  useEscape(anyOverlay, () => { setShowChecks(false); setShowWriting(false); setShowJobMatch(false); setShowVersions(false); setShowExport(false); setCompareSnap(null); setShare(null); });
+  const anyOverlay = showChecks || showWriting || showJobMatch || showAts || showVersions || showExport || compareSnap !== null || share !== null;
+  useEscape(anyOverlay, () => { setShowChecks(false); setShowWriting(false); setShowJobMatch(false); setShowAts(false); setShowVersions(false); setShowExport(false); setCompareSnap(null); setShare(null); });
 
   const findings: Finding[] = useMemo(() => (project ? runResumeChecks(project.data) : []), [project]);
+  const ats = useMemo(() => (project ? atsReport(project.data) : null), [project]);
   const issueCount = findings.filter((f) => f.id !== 'ok').length;
   const writingFindings: WritingFinding[] = useMemo(() => (project ? runWritingChecks(project.data) : []), [project]);
   const writingCount = writingFindings.filter((f) => f.id !== 'ok').length;
@@ -396,6 +399,9 @@ export function ResumeStudio() {
         <button className="btn btn-sm" onClick={() => setShowJobMatch(true)} title="Match your resume against a job description">
           <Icon name="check" size={15} /> Job Match{jobText.trim() ? ` (${jobMatch.score}%)` : ''}
         </button>
+        <button className="btn btn-sm" onClick={() => setShowAts(true)} title="ATS X-Ray, 6-second recruiter check & bullet coach">
+          <Icon name="file" size={15} /> ATS X-Ray{ats ? ` (${ats.heat.score}%)` : ''}
+        </button>
         <button className="btn btn-sm btn-ghost" onClick={() => setShowVersions(true)} title="Version snapshots">
           <Icon name="copy" size={15} /> Versions{project.data.snapshots.length ? ` (${project.data.snapshots.length})` : ''}
         </button>
@@ -543,6 +549,56 @@ export function ResumeStudio() {
                 </>
               ) : (
                 <p className="faint" style={{ fontSize: 13, textAlign: 'center', marginTop: 16 }}>No clear key terms found — try pasting a fuller description.</p>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ATS X-Ray drawer */}
+      {showAts && ats && (
+        <div role="dialog" aria-modal="true" aria-label="ATS X-Ray" className="no-print" onClick={() => setShowAts(false)}
+          style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.4)', zIndex: 90, display: 'flex', justifyContent: 'flex-end' }}>
+          <div className="card" onClick={(e) => e.stopPropagation()} style={{ width: 'min(480px, 100%)', height: '100%', borderRadius: 0, overflow: 'auto' }}>
+            <div className="panel-head">ATS X-Ray <span className="spacer" /><button className="btn btn-sm btn-ghost btn-icon" aria-label="Close" onClick={() => setShowAts(false)}><Icon name="x" /></button></div>
+            <div className="panel-pad">
+              <p className="muted" style={{ marginTop: 0, fontSize: 13 }}>A local, deterministic read on how recruiters and tracking systems will see this resume. Nothing is sent anywhere — it’s guidance, not a guarantee.</p>
+
+              <div className="row" style={{ alignItems: 'center', gap: 10, margin: '6px 0 2px' }}>
+                <strong style={{ fontSize: 22, color: ats.heat.score >= 80 ? 'var(--success, #15803d)' : ats.heat.score >= 50 ? 'var(--warning)' : 'var(--danger, #b91c1c)' }}>{ats.heat.score}%</strong>
+                <span className="muted" style={{ fontSize: 13 }}>6-second recruiter impression</span>
+              </div>
+              <ul style={{ listStyle: 'none', padding: 0, margin: '8px 0 16px' }}>
+                {ats.heat.items.map((i) => (
+                  <li key={i.label} style={{ display: 'flex', gap: 8, alignItems: 'baseline', fontSize: 13, padding: '3px 0' }}>
+                    <span style={{ color: i.ok ? 'var(--success, #15803d)' : 'var(--text-faint)' }}>{i.ok ? '✓' : '○'}</span>
+                    <span>{i.label}{i.detail ? <span className="faint"> — {i.detail}</span> : null}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <h4 style={{ margin: '0 0 6px' }}>ATS X-Ray</h4>
+              <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 16px' }}>
+                {ats.xray.map((f) => (
+                  <li key={f.label} style={{ display: 'flex', gap: 8, alignItems: 'baseline', fontSize: 13, padding: '3px 0' }}>
+                    <span style={{ color: f.status === 'pass' ? 'var(--success, #15803d)' : f.status === 'warn' ? 'var(--warning)' : 'var(--danger, #b91c1c)' }}>{f.status === 'pass' ? '✓' : f.status === 'warn' ? '!' : '✕'}</span>
+                    <span>{f.label}{f.detail ? <span className="faint"> — {f.detail}</span> : null}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <h4 style={{ margin: '0 0 2px' }}>Bullet coach (XYZ)</h4>
+              <p className="faint" style={{ fontSize: 12, marginTop: 0 }}>{ats.bulletStats.quantified} of {ats.bulletStats.total} bullets show a metric. Aim for “Accomplished <strong>X</strong>, measured by <strong>Y</strong>, by doing <strong>Z</strong>.”</p>
+              {ats.bullets.length === 0 ? (
+                <p className="faint" style={{ fontSize: 13 }}>{ats.bulletStats.total ? 'Every bullet looks strong — nice work.' : 'Add some experience bullets to get coaching.'}</p>
+              ) : ats.bullets.map((b, idx) => (
+                <div key={idx} style={{ borderLeft: '2px solid var(--warning)', paddingLeft: 10, margin: '0 0 12px' }}>
+                  <div style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text-faint)' }}>{b.where}</div>
+                  <div style={{ fontSize: 13, margin: '2px 0 4px' }}>{b.text}</div>
+                  <ul style={{ margin: 0, paddingLeft: 16, fontSize: 12.5, color: 'var(--text-soft, #555)' }}>
+                    {b.issues.map((is, j) => <li key={j}>{is}</li>)}
+                  </ul>
+                </div>
               ))}
             </div>
           </div>

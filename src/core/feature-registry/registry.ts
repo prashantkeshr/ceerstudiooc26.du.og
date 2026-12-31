@@ -32,6 +32,7 @@ export const FEATURES: Feature[] = [
   { id: 'direct-edit', name: 'Direct click-to-edit on preview', status: 'available', note: 'Toggle “Edit on page” and click any field; edits the same data as the panel.' },
   { id: 'rich-text', name: 'Inline rich text (bold, italic, links)', status: 'available', note: 'ATS-safe lightweight markup in summary, bullets, details & descriptions; flows into PDF, DOCX (real hyperlinks), plain text & website export.' },
   { id: 'job-match', name: 'ATS job match', status: 'available', note: 'Paste a job description; scores key-term coverage and lists missing terms. Local only, nothing sent anywhere — a tailoring guide, not a guarantee.' },
+  { id: 'ats-xray', name: 'ATS X-Ray + recruiter heat-check + bullet coach', status: 'available', note: 'On-device, deterministic: parse-safety checks, a 6-second first-impression score, and XYZ bullet-by-bullet coaching (metrics, action verbs). Nothing leaves the browser.' },
   { id: 'page-fit', name: 'Page-fit meter & fit-to-page', status: 'available', note: 'Live estimated page count from the rendered resume; one click scales type & spacing to fit one page.' },
   { id: 'share-link', name: 'Self-contained share link', status: 'available', note: 'Encodes the whole resume into a URL (gzip + base64url) with a read-only viewer and optional QR code. Nothing is uploaded; no account.' },
   { id: 'docx-export', name: 'DOCX export', status: 'available', note: 'Real .docx, clean single-column (not the template design).' },
