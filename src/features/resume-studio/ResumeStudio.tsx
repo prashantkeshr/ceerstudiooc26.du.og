@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import type { ProjectEnvelope, ResumeContent, ResumeData, ResumeProject, ResumeSnapshot } from '../../core/models/types';
 import { BUILTIN_SECTIONS } from './sections';
@@ -10,7 +10,7 @@ import { ResumePreview } from './ResumePreview';
 import { Icon } from '../../components/ui/Icon';
 import { runResumeChecks, type Finding } from '../../services/quality/checks';
 import { runWritingChecks, type WritingFinding } from '../../services/quality/writing';
-import { analyzeJobMatch, resumeSearchText } from '../../services/quality/jobMatch';
+import { analyzeJobMatch, resumeSearchText, type MatchTerm } from '../../services/quality/jobMatch';
 import { atsReport } from '../../services/quality/atsReport';
 import { resumeToText } from '../../services/exports/text';
 import { buildBackup, download, safeFilename } from '../../services/exports/backup';
@@ -57,6 +57,32 @@ function relTime(ts: number): string {
 }
 
 type Pane = 'content' | 'preview' | 'design';
+
+function escapeReLocal(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/** Render the pasted job description with its key terms highlighted — green for
+ * terms already covered by the resume, accent for terms still missing. */
+function JdHighlight({ text, terms }: { text: string; terms: MatchTerm[] }) {
+  const nodes = useMemo(() => {
+    if (!text.trim() || !terms.length) return [text];
+    const matchedOf = new Map(terms.map((t) => [t.term.toLowerCase(), t.matched]));
+    const sorted = [...terms].sort((a, b) => b.term.length - a.term.length).map((t) => t.term);
+    const re = new RegExp(`(?<![a-z0-9#+.])(${sorted.map(escapeReLocal).join('|')})(?![a-z0-9#+])`, 'gi');
+    const out: ReactNode[] = [];
+    let last = 0, m: RegExpExecArray | null, i = 0;
+    while ((m = re.exec(text))) {
+      if (m.index > last) out.push(text.slice(last, m.index));
+      const ok = matchedOf.get(m[0].toLowerCase());
+      out.push(<mark key={i++} style={{ background: ok ? 'rgba(21,128,61,0.16)' : 'var(--accent-soft)', color: ok ? 'var(--success, #15803d)' : 'var(--accent)', borderRadius: 3, padding: '0 2px' }}>{m[0]}</mark>);
+      last = m.index + m[0].length;
+    }
+    if (last < text.length) out.push(text.slice(last));
+    return out;
+  }, [text, terms]);
+  return <div style={{ fontSize: 12.5, lineHeight: 1.65, whiteSpace: 'pre-wrap', maxHeight: 240, overflow: 'auto', border: '1px solid var(--border)', borderRadius: 8, padding: 10 }}>{nodes}</div>;
+}
 
 export function ResumeStudio() {
   const { id = '' } = useParams();
@@ -541,11 +567,16 @@ export function ResumeStudio() {
                       <h4 style={{ margin: '0 0 6px' }}>Already covered</h4>
                       <div className="chips" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                         {jobMatch.terms.filter((t) => t.matched).map((t) => (
-                          <span key={t.term} style={{ fontSize: 12.5, padding: '3px 9px', borderRadius: 999, background: 'var(--bg-soft, rgba(21,128,61,0.12))', color: 'var(--success, #15803d)', border: '1px solid var(--border)' }}>✓ {t.term}</span>
+                          <span key={t.term} title={t.via ? `matched via "${t.via}"` : undefined} style={{ fontSize: 12.5, padding: '3px 9px', borderRadius: 999, background: 'var(--bg-soft, rgba(21,128,61,0.12))', color: 'var(--success, #15803d)', border: '1px solid var(--border)' }}>✓ {t.term}{t.via ? <span style={{ opacity: 0.7 }}> (as “{t.via}”)</span> : null}</span>
                         ))}
                       </div>
                     </>
                   )}
+                  <details style={{ marginTop: 16 }}>
+                    <summary style={{ cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>Highlight terms in the job description</summary>
+                    <p className="faint" style={{ fontSize: 12, margin: '8px 0' }}><span style={{ color: 'var(--success, #15803d)' }}>■</span> covered · <span style={{ color: 'var(--accent)' }}>■</span> still missing. Synonyms (JS ↔ JavaScript) count as covered.</p>
+                    <JdHighlight text={jobText} terms={jobMatch.terms} />
+                  </details>
                 </>
               ) : (
                 <p className="faint" style={{ fontSize: 13, textAlign: 'center', marginTop: 16 }}>No clear key terms found — try pasting a fuller description.</p>

@@ -1,5 +1,6 @@
 import type { ResumeContent } from '../../core/models/types';
 import { toPlainText } from '../../core/richtext/inline';
+import { synonymsOf, hasSynonyms } from './synonyms';
 
 // Deterministic, local job-description keyword match. No AI, nothing leaves the
 // browser. It extracts the most salient terms from a pasted job description and
@@ -9,7 +10,8 @@ import { toPlainText } from '../../core/richtext/inline';
 export interface MatchTerm {
   term: string;
   count: number; // frequency in the job description
-  matched: boolean; // present in the resume text
+  matched: boolean; // present in the resume text (directly or via a synonym)
+  via?: string; // the synonym that matched, when it differs from `term`
 }
 
 export interface JobMatchResult {
@@ -45,7 +47,7 @@ function tokenize(text: string): string[] {
 function isTermToken(t: string): boolean {
   if (STOP.has(t)) return false;
   if (/^\d+$/.test(t)) return false; // pure numbers
-  return t.length >= 3 || /[+#.]/.test(t); // allow c++, c#, .net
+  return t.length >= 3 || /[+#.]/.test(t) || hasSynonyms(t); // allow c++, c#, .net, and known abbreviations (js, ml, ux…)
 }
 
 function escapeRe(s: string): string {
@@ -54,6 +56,15 @@ function escapeRe(s: string): string {
 
 function inResume(term: string, resume: string): boolean {
   return new RegExp(`(^|[^a-z0-9#+.])${escapeRe(term)}([^a-z0-9#+]|$)`, 'i').test(resume);
+}
+
+/** Does the term (or any synonym) appear in the resume? Returns the match form. */
+function matchInResume(term: string, resume: string): { matched: boolean; via?: string } {
+  if (inResume(term, resume)) return { matched: true };
+  for (const syn of synonymsOf(term)) {
+    if (syn !== term && inResume(syn, resume)) return { matched: true, via: syn };
+  }
+  return { matched: false };
 }
 
 /** Flatten a resume's content into one lowercase searchable string. */
@@ -118,7 +129,7 @@ export function analyzeJobMatch(resumeText: string, jobText: string, limit = 30)
   }
 
   const terms: MatchTerm[] = selected
-    .map((c) => ({ term: c.term, count: c.count, matched: inResume(c.term, resume) }))
+    .map((c) => ({ term: c.term, count: c.count, ...matchInResume(c.term, resume) }))
     .sort((a, b) => Number(a.matched) - Number(b.matched) || b.count - a.count); // missing first
 
   const matchedCount = terms.filter((t) => t.matched).length;
