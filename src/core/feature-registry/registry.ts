@@ -19,6 +19,8 @@ export const FEATURES: Feature[] = [
   { id: 'templates', name: 'Resume templates', status: 'available', note: '12 distinct templates, single- and two-column; fully customizable.' },
   { id: 'template-customize', name: 'Template customization', status: 'available', note: 'Fonts, colors, spacing, heading style, section order & visibility.' },
   { id: 'career-profile', name: 'Career Profile', status: 'available', note: 'Reusable master content for all documents.' },
+  { id: 'brand-kit', name: 'Brand Kit (sync across documents)', status: 'available', note: 'Define accent colour + heading/body fonts + page size + photo once; new documents start on-brand and one click syncs every existing resume, cover letter & website. Changes look only, never content.' },
+  { id: 'offline-fonts', name: 'Offline bundled fonts', status: 'available', note: 'All document fonts (incl. Noto Sans Devanagari for Hindi) are self-hosted WOFF2 — identical rendering offline, zero external font-CDN calls.' },
   { id: 'autosave', name: 'Autosave (IndexedDB)', status: 'available' },
   { id: 'pdf-export', name: 'PDF export', status: 'available', note: 'Via the browser print engine (Save as PDF); preview matches output.' },
   { id: 'txt-export', name: 'Plain-text export', status: 'available' },

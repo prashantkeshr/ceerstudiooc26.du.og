@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useStore } from '../../state/store';
 import { TEMPLATES } from '../resume-studio/templates/registry';
 import { newResumeProject, newWebsiteProject, newCoverLetterProject, contentFromProfile, emptyContent } from '../../core/models/factory';
+import { applyBrandToResumeDesign, applyBrandToCoverLetterDesign, applyBrandToWebsiteTheme } from '../../services/brand/brand';
 import { TemplateThumb, thumbContent } from '../resume-studio/TemplateThumb';
 import { sampleProfile, sampleResume } from '../../core/sampleData';
 import * as dbApi from '../../core/storage/db';
@@ -54,6 +55,8 @@ export function Dashboard() {
       sidebarSections: isTwo ? ['skills'] : [],
       sidebarSide: templateId === 'corporate' ? 'right' : 'left',
     };
+    // A saved brand overrides the template's colour/fonts/page/photo (layout stays).
+    if (profile.brand) proj.data.design = applyBrandToResumeDesign(proj.data.design, profile.brand);
     await saveProjectRecord(proj);
     setPickOpen(false);
     navigate(`/resume/${proj.id}`);
@@ -61,12 +64,14 @@ export function Dashboard() {
 
   const createWebsite = async () => {
     const proj = newWebsiteProject({ title: hasProfile ? `${profile.fullName} — Website` : 'My website', templateId: 'standard', profile });
+    if (profile.brand) proj.data.theme = applyBrandToWebsiteTheme(proj.data.theme, profile.brand);
     await saveProjectRecord(proj);
     navigate(`/website/${proj.id}`);
   };
 
   const createCoverLetter = async () => {
     const proj = newCoverLetterProject({ title: hasProfile ? `${profile.fullName} — Cover letter` : 'Cover letter', profile });
+    if (profile.brand) proj.data.design = applyBrandToCoverLetterDesign(proj.data.design, profile.brand);
     await saveProjectRecord(proj);
     navigate(`/cover-letter/${proj.id}`);
   };

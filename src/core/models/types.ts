@@ -115,6 +115,8 @@ export interface CareerProfile extends ResumeContent {
   id: ID;
   objective: string;
   portfolioProjects: PortfolioProject[];
+  /** Optional shared brand identity, synced across all documents on demand. */
+  brand?: BrandKit;
   updatedAt: number;
 }
 
@@ -155,6 +157,21 @@ export type FontKey =
   | 'inter' | 'plusJakarta' | 'arial' | 'verdana' | 'poppins' | 'montserrat' | 'sourceSans'
   | 'georgia' | 'times' | 'garamond' | 'lora' | 'merriweather' | 'robotoSlab'
   | 'playfair' | 'jetbrains' | 'noto';
+
+/**
+ * A small, shared brand identity (the "ThemeTokens" concept) that can be
+ * defined once and synced across a user's resume, cover letter, portfolio and
+ * website. It carries only cross-document brand attributes — colour, fonts,
+ * page size and photo preferences — never content or per-document layout.
+ */
+export interface BrandKit {
+  accent: string;
+  headingFont: FontKey;
+  bodyFont: FontKey;
+  pageSize: 'a4' | 'letter';
+  showPhoto: boolean;
+  photoShape: 'circle' | 'rounded' | 'square';
+}
 
 // Built-in, reorderable sections. Custom sections are referenced by their id.
 export type BuiltInSectionKey =

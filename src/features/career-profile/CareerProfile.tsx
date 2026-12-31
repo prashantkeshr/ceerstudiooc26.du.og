@@ -1,6 +1,7 @@
 import type { CareerProfile, ResumeContent } from '../../core/models/types';
 import { useStore } from '../../state/store';
 import { ResumeEditor } from '../resume-studio/ResumeEditor';
+import { BrandKitPanel } from './BrandKitPanel';
 
 export function CareerProfilePage() {
   const { profile, updateProfile, profileSave } = useStore();
@@ -24,6 +25,8 @@ export function CareerProfilePage() {
           <span className="save-pill" role="status" aria-live="polite"><span className={`save-dot ${profileSave}`} />{saveText}</span>
         </div>
       </div>
+
+      <BrandKitPanel />
 
       <div className="card" style={{ maxWidth: 720, margin: '0 auto' }}>
         <ResumeEditor content={profile} patch={patch} />
