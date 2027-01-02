@@ -20,6 +20,7 @@ export const FEATURES: Feature[] = [
   { id: 'template-customize', name: 'Template customization', status: 'available', note: 'Fonts, colors, spacing, heading style, section order & visibility.' },
   { id: 'career-profile', name: 'Career Profile', status: 'available', note: 'Reusable master content for all documents.' },
   { id: 'brand-kit', name: 'Brand Kit (sync across documents)', status: 'available', note: 'Define accent colour + heading/body fonts + page size + photo once; new documents start on-brand and one click syncs every existing resume, cover letter & website. Changes look only, never content.' },
+  { id: 'star-bank', name: 'STAR story bank', status: 'available', note: 'Keep reusable Situation·Task·Action·Result interview stories on your profile and turn any into a results-first résumé bullet. Local only.' },
   { id: 'persona-kits', name: 'Persona Kits', status: 'available', note: 'Save your profile content as named personas (Backend, Leadership…) and switch between them. Loading a persona swaps content only — brand, portfolio and other personas stay put.' },
   { id: 'offline-fonts', name: 'Offline bundled fonts', status: 'available', note: 'All document fonts (incl. Noto Sans Devanagari for Hindi) are self-hosted WOFF2 — identical rendering offline, zero external font-CDN calls.' },
   { id: 'website-motion', name: 'Animated website themes', status: 'available', note: 'Subtle (scroll-reveal) or dynamic (animated hero + hover) motion presets for the generated website; progressive-enhancement only and respects prefers-reduced-motion.' },

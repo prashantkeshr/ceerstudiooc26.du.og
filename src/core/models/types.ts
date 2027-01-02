@@ -128,6 +128,8 @@ export interface CareerProfile extends ResumeContent {
   brand?: BrandKit;
   /** Optional saved content variants the user can switch between. */
   personas?: PersonaKit[];
+  /** Optional STAR interview stories, reusable across applications. */
+  stories?: StarStory[];
   updatedAt: number;
 }
 
@@ -252,6 +254,20 @@ export interface WebsiteData {
 }
 
 export type WebsiteProject = ProjectEnvelope<WebsiteData> & { type: 'website' };
+
+// --- STAR story bank ----------------------------------------------------
+
+export interface StarStory {
+  id: ID;
+  title: string;
+  situation: string;
+  task: string;
+  action: string;
+  result: string;
+  /** Comma-separated tags (role, competency…). */
+  tags: string;
+  updatedAt: number;
+}
 
 // --- Job application tracker --------------------------------------------
 

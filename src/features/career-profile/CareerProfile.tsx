@@ -3,6 +3,7 @@ import { useStore } from '../../state/store';
 import { ResumeEditor } from '../resume-studio/ResumeEditor';
 import { BrandKitPanel } from './BrandKitPanel';
 import { PersonaPanel } from './PersonaPanel';
+import { StarPanel } from './StarPanel';
 
 export function CareerProfilePage() {
   const { profile, updateProfile, profileSave } = useStore();
@@ -30,6 +31,8 @@ export function CareerProfilePage() {
       <BrandKitPanel />
 
       <PersonaPanel />
+
+      <StarPanel />
 
       <div className="card" style={{ maxWidth: 720, margin: '0 auto' }}>
         <ResumeEditor content={profile} patch={patch} />
