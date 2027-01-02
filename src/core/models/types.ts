@@ -161,6 +161,13 @@ export interface ResumeDesign {
   // --- Photo & dividers ---
   showPhoto?: boolean;
   photoShape?: 'circle' | 'rounded' | 'square';
+  /** Photo box size in px (default ~92). */
+  photoSize?: number;
+  /** Which part of the photo shows, 0–100 on each axis (object-position). */
+  photoPosX?: number;
+  photoPosY?: number;
+  /** Show a thin border/ring around the photo (default true). */
+  photoBorder?: boolean;
   divider?: 'none' | 'line';
   /** Coloured band behind the header (single-column). */
   headerBand?: boolean;

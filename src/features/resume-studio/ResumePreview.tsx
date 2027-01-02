@@ -212,6 +212,9 @@ export function ResumePreview({ data, editing = false, commit }: {
   if (dz.textColor) vars['--r-text-color'] = dz.textColor;
   if (dz.nameScale) vars['--r-name-scale'] = dz.nameScale;
   if (dz.headingScale) vars['--r-heading-scale'] = dz.headingScale;
+  if (dz.photoSize) vars['--r-photo-size'] = `${dz.photoSize}px`;
+  if (dz.photoPosX != null || dz.photoPosY != null) vars['--r-photo-pos'] = `${dz.photoPosX ?? 50}% ${dz.photoPosY ?? 50}%`;
+  if (dz.photoBorder === false) vars['--r-photo-border'] = 'none';
   Object.assign(style, vars);
 
   const name = (

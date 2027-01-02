@@ -23,7 +23,7 @@
 .r-section { margin-bottom: var(--doc-sec-gap, 18px); }
 
 /* Profile photo */
-.r-photo { width: 92px; height: 92px; object-fit: cover; display: block; margin-bottom: 10px; border: 2px solid rgba(0,0,0,0.06); }
+.r-photo { width: var(--r-photo-size, 92px); height: var(--r-photo-size, 92px); object-fit: cover; object-position: var(--r-photo-pos, 50% 50%); display: block; margin-bottom: 10px; border: var(--r-photo-border, 2px solid rgba(0,0,0,0.06)); }
 .r-photo-circle { border-radius: 50%; }
 .r-photo-rounded { border-radius: 14px; }
 .r-photo-square { border-radius: 0; }

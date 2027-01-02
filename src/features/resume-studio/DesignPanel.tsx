@@ -234,7 +234,22 @@ export function DesignPanel({ data, patchData }: { data: ResumeData; patchData: 
           <div className="seg" role="group" aria-label="Photo shape">
             {(['circle', 'rounded', 'square'] as const).map((s) => <button key={s} className={(d.photoShape ?? 'circle') === s ? 'active' : ''} onClick={() => setDesign({ photoShape: s })} style={{ textTransform: 'capitalize' }}>{s}</button>)}
           </div>
-          <p className="faint" style={{ fontSize: 11, marginTop: 4 }}>Upload the photo in the Content panel → Details.</p>
+          <label style={{ marginTop: 10 }}>Size: {d.photoSize ?? 92}px</label>
+          <input type="range" min={64} max={160} value={d.photoSize ?? 92} onChange={(e) => setDesign({ photoSize: +e.target.value })} style={{ width: '100%' }} />
+          <label style={{ marginTop: 6 }}>Showing area (drag to reframe)</label>
+          <div className="row" style={{ gap: 10 }}>
+            <span className="faint" style={{ fontSize: 11, width: 52 }}>↔ {d.photoPosX ?? 50}%</span>
+            <input type="range" min={0} max={100} value={d.photoPosX ?? 50} onChange={(e) => setDesign({ photoPosX: +e.target.value })} style={{ flex: 1 }} aria-label="Horizontal position" />
+          </div>
+          <div className="row" style={{ gap: 10 }}>
+            <span className="faint" style={{ fontSize: 11, width: 52 }}>↕ {d.photoPosY ?? 50}%</span>
+            <input type="range" min={0} max={100} value={d.photoPosY ?? 50} onChange={(e) => setDesign({ photoPosY: +e.target.value })} style={{ flex: 1 }} aria-label="Vertical position" />
+          </div>
+          <label className="row" style={{ gap: 8, fontSize: 13, marginTop: 8 }}>
+            <input type="checkbox" checked={d.photoBorder !== false} onChange={(e) => setDesign({ photoBorder: e.target.checked })} /> Ring / border around photo
+          </label>
+          <button className="btn btn-sm btn-ghost" style={{ marginTop: 6 }} onClick={() => setDesign({ photoSize: 92, photoPosX: 50, photoPosY: 50, photoBorder: true })}>Reset photo</button>
+          <p className="faint" style={{ fontSize: 11, marginTop: 6 }}>Upload the photo in the Content panel → Details.</p>
         </div>
       )}
 
