@@ -6,17 +6,13 @@ import * as dbApi from '../../core/storage/db';
 import { migrateProject } from '../../core/migrations/migrate';
 import { contentFromProfile } from '../../core/models/factory';
 import { renderPreviewHtml, zipSite } from '../../services/website/generate';
+import { WEB_TEMPLATES as TEMPLATES } from '../../services/website/templates';
 import { safeFilename } from '../../services/exports/backup';
 import { Icon } from '../../components/ui/Icon';
 
 const FONTS: { key: FontKey; label: string }[] = [
   { key: 'inter', label: 'Inter' }, { key: 'arial', label: 'Arial' },
   { key: 'georgia', label: 'Georgia' }, { key: 'times', label: 'Times' }, { key: 'jetbrains', label: 'JetBrains Mono' },
-];
-const TEMPLATES = [
-  { id: 'standard', name: 'Standard', desc: 'Top nav, centered content.' },
-  { id: 'sidebar', name: 'Sidebar', desc: 'Fixed left sidebar with nav.' },
-  { id: 'minimal', name: 'Minimal', desc: 'Lots of whitespace, quiet headings.' },
 ];
 const ACCENTS = ['#2563eb', '#0d9488', '#7c3aed', '#db2777', '#dc2626', '#ea580c', '#111827'];
 const SECTION_LABEL: Record<WebsiteSectionKey, string> = { about: 'About', skills: 'Skills', experience: 'Experience', education: 'Education', projects: 'Projects', contact: 'Contact' };

@@ -2,6 +2,7 @@ import type { PortfolioProject, ResumeContent, WebsiteData } from '../../core/mo
 import { FONT_STACK } from '../../features/resume-studio/fonts';
 import { collectFontFaces, facesToFileCss } from '../exports/fontEmbed';
 import { parseInline, hrefOf } from '../../core/richtext/inline';
+import { webLayout } from './templates';
 
 // ---------------------------------------------------------------------------
 // Static website generator. Produces real, crawlable, semantic HTML plus a
@@ -64,7 +65,7 @@ img{max-width:100%;display:block}
 .site-nav a:hover{color:var(--text);background:var(--surface)}
 .hero{padding:72px 0 40px}
 .hero-avatar{width:112px;height:112px;border-radius:50%;object-fit:cover;margin:0 0 18px;border:3px solid var(--surface);box-shadow:0 4px 16px rgba(0,0,0,.12)}
-.site-sidebar .hero-avatar{width:96px}
+.lay-sidebar .hero-avatar{width:96px}
 .hero h1{font-size:clamp(28px,5vw,46px);line-height:1.1;letter-spacing:-.02em;margin:0 0 12px}
 .hero .tagline{font-size:clamp(16px,2.4vw,20px);color:var(--soft);margin:0 0 18px;max-width:40ch}
 .hero .contact{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:14px}
@@ -88,17 +89,47 @@ section h2{font-size:14px;text-transform:uppercase;letter-spacing:.12em;color:va
 .card .tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .card .links{display:flex;gap:12px;font-size:13px;font-weight:600}
 footer{border-top:1px solid var(--border);padding:28px 0;color:var(--soft);font-size:14px}
-.site-sidebar .layout{display:grid;grid-template-columns:260px 1fr;gap:0;max-width:1100px;margin:0 auto}
-.site-sidebar .side{position:sticky;top:0;align-self:start;height:100dvh;padding:40px 24px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;gap:14px}
-.site-sidebar .side h1{font-size:26px;margin:0}
-.site-sidebar .side nav{display:flex;flex-direction:column;gap:2px;margin-top:10px}
-.site-sidebar .side nav a{color:var(--soft);text-decoration:none;font-weight:600;padding:6px 0}
-.site-sidebar .main{padding:0 28px}
-.site-sidebar .hero{padding:48px 0 24px}
-.site-sidebar .site-nav{display:none}
+.lay-sidebar .layout{display:grid;grid-template-columns:260px 1fr;gap:0;max-width:1100px;margin:0 auto}
+.lay-sidebar .side{position:sticky;top:0;align-self:start;height:100dvh;padding:40px 24px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;gap:14px}
+.lay-sidebar .side h1{font-size:26px;margin:0}
+.lay-sidebar .side nav{display:flex;flex-direction:column;gap:2px;margin-top:10px}
+.lay-sidebar .side nav a{color:var(--soft);text-decoration:none;font-weight:600;padding:6px 0}
+.lay-sidebar .main{padding:0 28px}
+.lay-sidebar .hero{padding:48px 0 24px}
+.lay-sidebar .site-nav{display:none}
 .site-minimal .hero{padding:96px 0 40px}
 .site-minimal section h2{color:var(--soft)}
-@media(max-width:720px){.site-sidebar .layout{grid-template-columns:1fr}.site-sidebar .side{position:static;height:auto;border-right:none;border-bottom:1px solid var(--border)}.site-sidebar .site-nav{display:block}}
+/* Aurora — gradient hero banner */
+.site-aurora .hero{background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 45%,#000));color:#fff;padding:84px 0 56px;margin-bottom:8px}
+.site-aurora .hero h1,.site-aurora .hero .tagline{color:#fff}
+.site-aurora .hero .contact a,.site-aurora .hero .contact span{color:rgba(255,255,255,.9)}
+.site-aurora .hero-avatar{border-color:rgba(255,255,255,.6)}
+.site-aurora section h2{color:var(--accent)}
+/* Cards — sections as elevated cards */
+.site-cards{background:var(--surface)}
+.site-cards section{background:var(--bg);border:1px solid var(--border);border-radius:14px;margin:18px auto;max-width:860px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.site-cards section>.wrap{padding-top:28px;padding-bottom:28px}
+.site-cards .hero{background:transparent}
+/* Terminal — dark monospace developer look */
+.site-terminal{background:#0b1020;color:#cbd5e1;font-family:var(--mono,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace)}
+.site-terminal .site-nav{background:rgba(11,16,32,.85);border-bottom-color:#1e293b}
+.site-terminal .hero h1{color:#f8fafc}
+.site-terminal section{border-top-color:#1e293b}
+.site-terminal section h2{color:var(--accent);letter-spacing:0}
+.site-terminal section h2::before{content:'// '}
+.site-terminal .tag{background:#131c2e;border-color:#334155;color:#cbd5e1}
+.site-terminal .card{background:#131c2e;border-color:#334155}
+/* Editorial — serif magazine */
+.site-editorial{font-family:Georgia,'Times New Roman',serif}
+.site-editorial .hero{padding:72px 0 36px;border-bottom:3px double var(--text)}
+.site-editorial .hero h1{font-weight:600;letter-spacing:-.01em}
+.site-editorial section h2{font-family:Georgia,serif;text-transform:none;letter-spacing:0;color:var(--text);border-bottom:1px solid var(--border);padding-bottom:6px}
+/* Dark sidebar */
+.site-aside .side{background:#0f172a;border-right-color:#0f172a;color:#e2e8f0}
+.site-aside .side h1{color:#fff}
+.site-aside .side nav a{color:#94a3b8}
+.site-aside .side nav a:hover,.site-aside .side .contact a{color:#fff}
+@media(max-width:720px){.lay-sidebar .layout{grid-template-columns:1fr}.lay-sidebar .side{position:static;height:auto;border-right:none;border-bottom:1px solid var(--border)}.lay-sidebar .site-nav{display:block}}
 ${motionCss(t)}`;
 }
 
@@ -177,8 +208,8 @@ export function buildBody(data: WebsiteData, imgSrc: (p: PortfolioProject) => st
   const year = new Date().getFullYear();
   const footer = `<footer><div class="wrap">© ${year} ${esc(c.fullName || '')} · Built with Career Studio</div></footer>`;
 
-  if (data.templateId === 'sidebar') {
-    return `<div class="layout"><aside class="side"><h1>${esc(c.fullName || 'Your Name')}</h1><p style="color:var(--soft);margin:0">${esc(c.title)}</p><nav>${navLinks}</nav><div class="contact" style="margin-top:auto;font-size:13px">${contactTop}</div></aside><div class="main">${hero}<main>${sectionsHtml}</main>${footer}</div></div>`;
+  if (webLayout(data.templateId) === 'sidebar') {
+    return `<div class="layout"><aside class="side">${avatar}<h1>${esc(c.fullName || 'Your Name')}</h1><p style="color:var(--soft);margin:0">${esc(c.title)}</p><nav>${navLinks}</nav><div class="contact" style="margin-top:auto;font-size:13px">${contactTop}</div></aside><div class="main">${hero}<main>${sectionsHtml}</main>${footer}</div></div>`;
   }
   const nav = `<nav class="site-nav"><div class="wrap"><strong>${esc(c.fullName || 'Portfolio')}</strong><div class="links">${navLinks}</div></div></nav>`;
   return `${nav}${hero}<main>${sectionsHtml}</main>${footer}`;
@@ -217,7 +248,7 @@ function head(data: WebsiteData, opts: DocOptions): string {
 export function renderPreviewHtml(data: WebsiteData): string {
   const body = buildBody(data, (p) => p.image); // data URLs inline
   return `${head(data, { inlineAssets: true })}
-<body class="site-${data.templateId}">
+<body class="site-${data.templateId} lay-${webLayout(data.templateId)}">
 ${body}
 <script>${buildScript()}</script>
 </body>
@@ -251,7 +282,7 @@ export function generateSiteFiles(data: WebsiteData, siteName: string): SiteFile
   }
   const body = buildBody(data, (p) => assetByProject.get(p.id) ?? p.image);
   const html = `${head(data, { inlineAssets: false })}
-<body class="site-${data.templateId}">
+<body class="site-${data.templateId} lay-${webLayout(data.templateId)}">
 ${body}
 <script src="script.js"></script>
 </body>
