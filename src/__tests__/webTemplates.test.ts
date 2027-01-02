@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { WEB_TEMPLATES, webLayout } from '../services/website/templates';
-import { buildCss, renderPreviewHtml, generateSiteFiles } from '../services/website/generate';
+import { buildCss, buildScript, renderPreviewHtml, generateSiteFiles } from '../services/website/generate';
 import { emptyProfile, newWebsiteProject } from '../core/models/factory';
 import type { PortfolioProject } from '../core/models/types';
 
@@ -54,5 +54,17 @@ describe('website templates', () => {
     const html = files.find((f) => f.path === 'index.html')?.text ?? '';
     expect(html).toContain('assets/project-pf_test-g1.png');
     expect(html).not.toContain(g1);
+  });
+
+  it('ships a gallery lightbox (valid script + styles)', () => {
+    const css = buildCss(newWebsiteProject({ title: 'S', templateId: 'standard', profile: emptyProfile() }).data);
+    expect(css).toContain('.lb{');
+    expect(css).toContain('.js .card .gallery img');
+
+    const script = buildScript();
+    expect(script).toContain("className='lb'");
+    expect(script).toContain('.gallery img');
+    // The emitted script must be syntactically valid JavaScript.
+    expect(() => new Function(script)).not.toThrow();
   });
 });
