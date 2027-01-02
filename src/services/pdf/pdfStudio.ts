@@ -51,6 +51,13 @@ function hexToRgb01(hex: string): { r: number; g: number; b: number } {
   return { r: ((n >> 16) & 255) / 255, g: ((n >> 8) & 255) / 255, b: (n & 255) / 255 };
 }
 
+/** Output options applied at export time (page numbers, watermark, metadata). */
+export interface ExportOptions {
+  pageNumbers?: { position: 'bottom-center' | 'bottom-right' | 'bottom-left'; withTotal: boolean; color?: string };
+  watermark?: { text: string; opacity?: number; color?: string };
+  metadata?: { title?: string; author?: string; subject?: string };
+}
+
 export class PdfError extends Error {}
 
 /** Load a File into a source document (pdf.js proxy + bytes for pdf-lib). */
@@ -95,19 +102,25 @@ export async function buildPdf(
   sources: Map<string, PdfSource>,
   pages: PageRef[],
   annotations?: Map<string, Annotation[]>,
+  options?: ExportOptions,
 ): Promise<Uint8Array> {
-  const { PDFDocument, degrees, rgb } = await import('pdf-lib');
+  const { PDFDocument, StandardFonts, degrees, rgb } = await import('pdf-lib');
   const out = await PDFDocument.create();
+  const wantFont = !!(options?.pageNumbers || options?.watermark);
+  const font = wantFont ? await out.embedFont(StandardFonts.Helvetica) : null;
   const libDocs = new Map<string, Awaited<ReturnType<typeof PDFDocument.load>>>();
   for (const srcId of new Set(pages.map((p) => p.srcId))) {
     const src = sources.get(srcId);
     if (!src) continue;
     libDocs.set(srcId, await PDFDocument.load(src.bytes));
   }
+  const total = pages.length;
+  let n = 0;
   for (const ref of pages) {
     const lib = libDocs.get(ref.srcId);
     if (!lib) continue;
     const [copied] = await out.copyPages(lib, [ref.index]);
+    n += 1;
 
     // Draw annotations before rotation so they share the page coordinate space.
     const anns = annotations?.get(ref.id);
@@ -132,13 +145,127 @@ export async function buildPdf(
       }
     }
 
+    // Watermark — a large, faint diagonal stamp across the page centre.
+    if (options?.watermark?.text && font) {
+      const { width: W, height: H } = copied.getSize();
+      const c = hexToRgb01(options.watermark.color ?? '#94a3b8');
+      const size = Math.min(W, H) * 0.14;
+      const txt = options.watermark.text;
+      const tw = font.widthOfTextAtSize(txt, size);
+      copied.drawText(txt, {
+        x: W / 2 - (tw / 2) * Math.cos(Math.PI / 4),
+        y: H / 2 - (tw / 2) * Math.sin(Math.PI / 4),
+        size, font, color: rgb(c.r, c.g, c.b),
+        rotate: degrees(45), opacity: options.watermark.opacity ?? 0.18,
+      });
+    }
+
+    // Page number — drawn in the page's upright coordinate space.
+    if (options?.pageNumbers && font) {
+      const { width: W } = copied.getSize();
+      const c = hexToRgb01(options.pageNumbers.color ?? '#475569');
+      const label = options.pageNumbers.withTotal ? `${n} / ${total}` : `${n}`;
+      const size = 9;
+      const tw = font.widthOfTextAtSize(label, size);
+      const pos = options.pageNumbers.position;
+      const x = pos === 'bottom-left' ? 36 : pos === 'bottom-right' ? W - 36 - tw : W / 2 - tw / 2;
+      copied.drawText(label, { x, y: 24, size, font, color: rgb(c.r, c.g, c.b) });
+    }
+
     if (ref.rotation % 360 !== 0) {
       const current = copied.getRotation().angle;
       copied.setRotation(degrees((current + ref.rotation) % 360));
     }
     out.addPage(copied);
   }
+
+  const meta = options?.metadata;
+  if (meta) {
+    if (meta.title) out.setTitle(meta.title);
+    if (meta.author) out.setAuthor(meta.author);
+    if (meta.subject) out.setSubject(meta.subject);
+    out.setProducer('Career Studio');
+  }
   return out.save();
+}
+
+// ---------------------------------------------------------------------------
+// Image ⇄ PDF and page export tools (Suite-style), all local.
+// ---------------------------------------------------------------------------
+
+/** Rasterise any image File to PNG bytes (handles webp/gif/bmp via canvas). */
+async function imageFileToPngBytes(file: File): Promise<Uint8Array> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new PdfError(`Could not read image: ${file.name}`));
+      el.src = url;
+    });
+    const canvas = document.createElement('canvas');
+    canvas.width = img.naturalWidth;
+    canvas.height = img.naturalHeight;
+    canvas.getContext('2d')!.drawImage(img, 0, 0);
+    const dataUrl = canvas.toDataURL('image/png');
+    const b64 = dataUrl.split(',')[1];
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+/** Build a new PDF with one page per image, each page sized to its image. */
+export async function imagesToPdf(files: File[]): Promise<Uint8Array> {
+  const { PDFDocument } = await import('pdf-lib');
+  const out = await PDFDocument.create();
+  for (const f of files) {
+    const isPng = /image\/png/.test(f.type) || /\.png$/i.test(f.name);
+    const isJpg = /image\/jpe?g/.test(f.type) || /\.jpe?g$/i.test(f.name);
+    let img;
+    if (isJpg) img = await out.embedJpg(new Uint8Array(await f.arrayBuffer()));
+    else if (isPng) img = await out.embedPng(new Uint8Array(await f.arrayBuffer()));
+    else img = await out.embedPng(await imageFileToPngBytes(f)); // webp/gif/bmp → png
+    const page = out.addPage([img.width, img.height]);
+    page.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
+  }
+  if (out.getPageCount() === 0) throw new PdfError('No images to convert.');
+  return out.save();
+}
+
+/** Export the given pages as a ZIP of PNG images at the chosen pixel width. */
+export async function exportPagesAsImagesZip(
+  sources: Map<string, PdfSource>,
+  pages: PageRef[],
+  docName: string,
+  width = 1654, // ~A4 @ 200 dpi
+): Promise<Blob> {
+  const JSZip = (await import('jszip')).default;
+  const zip = new JSZip();
+  let i = 0;
+  for (const p of pages) {
+    const src = sources.get(p.srcId);
+    if (!src) continue;
+    const url = await renderThumb(src, p, width);
+    zip.file(`${docName}-p${String(++i).padStart(3, '0')}.png`, url.split(',')[1], { base64: true });
+  }
+  if (i === 0) throw new PdfError('No pages to export.');
+  return zip.generateAsync({ type: 'blob' });
+}
+
+/** Download an arbitrary Blob (zip, image) with a filename. */
+export function downloadBlob(filename: string, blob: Blob): void {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export function downloadBytes(filename: string, bytes: Uint8Array): void {

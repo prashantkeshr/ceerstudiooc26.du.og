@@ -3,7 +3,7 @@ type IconName =
   | 'home' | 'user' | 'file' | 'plus' | 'download' | 'upload' | 'trash' | 'copy'
   | 'print' | 'check' | 'sun' | 'moon' | 'menu' | 'drag' | 'eye' | 'eye-off'
   | 'chevron-up' | 'chevron-down' | 'x' | 'alert' | 'info' | 'settings'
-  | 'link' | 'share';
+  | 'link' | 'share' | 'image';
 
 const PATHS: Record<IconName, string> = {
   home: 'M3 11l9-8 9 8M5 10v10h14V10',
@@ -30,6 +30,7 @@ const PATHS: Record<IconName, string> = {
   settings: 'M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.6 1.6 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.6 1.6 0 00-2.7 1.1V21a2 2 0 11-4 0v-.1A1.6 1.6 0 005 19.4l-.1.1a2 2 0 11-2.8-2.8l.1-.1A1.6 1.6 0 003 13.6H3a2 2 0 110-4h.1A1.6 1.6 0 004.6 5l-.1-.1a2 2 0 112.8-2.8l.1.1A1.6 1.6 0 0010 3.1V3a2 2 0 114 0v.1a1.6 1.6 0 002.7 1.1l.1-.1a2 2 0 112.8 2.8l-.1.1a1.6 1.6 0 00-.3 1.8v.1A1.6 1.6 0 0021 10.3h0a2 2 0 110 4h-.1a1.6 1.6 0 00-1.5 1z',
   link: 'M10 13a5 5 0 007.5.5l3-3a5 5 0 00-7-7l-1.5 1.5M14 11a5 5 0 00-7.5-.5l-3 3a5 5 0 007 7L12 19',
   share: 'M4 12v8h16v-8M12 3v13m0-13l-4 4m4-4l4 4',
+  image: 'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M9 9a1.5 1.5 0 100-3 1.5 1.5 0 000 3z',
 };
 
 export function Icon({ name, size = 18, className, style }: { name: IconName; size?: number; className?: string; style?: React.CSSProperties }) {
