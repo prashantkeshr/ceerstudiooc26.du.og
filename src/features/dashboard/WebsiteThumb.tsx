@@ -20,9 +20,11 @@ function themeData(templateId: string, profile: CareerProfile): WebsiteData {
  * is only built and mounted once the card scrolls into view, so eight live
  * previews never block first paint.
  */
-export const WebsiteThumb = memo(function WebsiteThumb({ templateId, profile }: {
-  templateId: string;
-  profile: CareerProfile;
+export const WebsiteThumb = memo(function WebsiteThumb({ templateId, profile, data }: {
+  templateId?: string;
+  profile?: CareerProfile;
+  /** Render this exact saved site instead of a fresh themed sample. */
+  data?: WebsiteData;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [html, setHtml] = useState<string | null>(null);
@@ -32,13 +34,14 @@ export const WebsiteThumb = memo(function WebsiteThumb({ templateId, profile }: 
     if (!el || html) return;
     const io = new IntersectionObserver((entries) => {
       if (entries.some((e) => e.isIntersecting)) {
-        setHtml(renderPreviewHtml(themeData(templateId, profile)));
+        const site = data ?? (templateId && profile ? themeData(templateId, profile) : null);
+        if (site) setHtml(renderPreviewHtml(site));
         io.disconnect();
       }
     }, { rootMargin: '200px' });
     io.observe(el);
     return () => io.disconnect();
-  }, [templateId, profile, html]);
+  }, [templateId, profile, data, html]);
 
   return (
     <div className="dash-site-frame" ref={ref}>

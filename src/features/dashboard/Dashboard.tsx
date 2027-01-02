@@ -8,6 +8,7 @@ import { applyBrandToResumeDesign, applyBrandToCoverLetterDesign, applyBrandToWe
 import { TemplateThumb, thumbContent } from '../resume-studio/TemplateThumb';
 import { WEB_TEMPLATES } from '../../services/website/templates';
 import { WebsiteThumb } from './WebsiteThumb';
+import { ProjectThumb } from './ProjectThumb';
 import { sampleProfile, sampleResume } from '../../core/sampleData';
 import * as dbApi from '../../core/storage/db';
 import { buildBackup, parseBackup, download, safeFilename } from '../../services/exports/backup';
@@ -148,10 +149,13 @@ export function Dashboard() {
   const hasWork = projects.length > 0;
 
   const projectCards = (
-    <div className="grid-cards">
+    <div className="grid-cards dash-work">
       {projects.map((p: ProjectEnvelope) => (
-        <div key={p.id} className="card" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <div className="row" style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <div key={p.id} className="card dash-work-card" style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <button className="dash-work-open" onClick={() => openProject(p)} aria-label={`Open ${p.title}`}>
+            <ProjectThumb project={p} />
+          </button>
+          <div className="row" style={{ justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
             <div style={{ fontWeight: 700, lineHeight: 1.3 }}>{p.title}</div>
             <span className="badge badge-coming-soon" style={{ textTransform: 'capitalize' }}>{p.type}</span>
           </div>

@@ -174,6 +174,37 @@
 .dash-why-v { color: var(--text-soft); font-size: 14px; line-height: 1.55; max-width: 64ch; }
 .dash-why-v b { color: var(--text); font-weight: 600; }
 
+/* --- Your work cards with live previews ----------------------------------- */
+.dash-work-open { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.dash-pthumb {
+  position: relative; width: 100%; height: 138px; overflow: hidden;
+  border-radius: 10px; border: 1px solid var(--border); background: #fff;
+  container-type: inline-size;
+  transition: border-color 0.16s ease;
+}
+.dash-work-card:hover .dash-pthumb { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+.dash-pthumb .tpl-live { width: 100%; height: auto; border: 0; border-radius: 0; margin: 0; }
+.dash-pthumb-doc .tpl-live-scale { width: 794px; transform-origin: top left; }
+@supports (width: 1cqw) { .dash-pthumb-doc .tpl-live-scale { transform: scale(calc(100cqw / 794)); } }
+@supports not (width: 1cqw) { .dash-pthumb-doc .tpl-live-scale { transform: scale(0.3); } }
+.dash-pthumb-site .dash-site-frame { aspect-ratio: auto; height: 420px; border: 0; }
+
+/* Cover-letter mock */
+.dash-pthumb-letter { background: #fff; }
+.dash-letter { padding: 16px 16px 0; height: 100%; }
+.dash-letter-name { font-weight: 700; font-size: 13px; color: #111; }
+.dash-letter-name::after { content: ''; display: block; width: 34px; height: 3px; margin-top: 5px; border-radius: 2px; background: var(--r-accent, var(--accent)); }
+.dash-letter-sub { font-size: 10.5px; color: #555; margin-top: 8px; }
+.dash-letter-lines { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.dash-letter-lines span { height: 4px; border-radius: 2px; background: #e6e8ee; }
+
+/* Portfolio mock */
+.dash-pthumb-portfolio { background: var(--surface-2); }
+.dash-pf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; width: 100%; height: 100%; }
+.dash-pf-grid[data-n='1'] { grid-template-columns: 1fr; }
+.dash-pf-grid img { width: 100%; height: 100%; object-fit: cover; }
+.dash-pf-empty { display: grid; place-items: center; height: 100%; color: var(--text-faint); font-size: 13px; font-weight: 600; }
+
 /* --- Refined action bar --------------------------------------------------- */
 .dash-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 14px; }
 
