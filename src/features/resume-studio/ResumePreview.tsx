@@ -1,4 +1,4 @@
-import { useEffect, type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import type { ResumeContent, ResumeData } from '../../core/models/types';
 import { getTemplate } from './templates/registry';
 import { SECTION_TITLES } from './sections';
@@ -175,11 +175,25 @@ function Section({ k, content, isTech, ec }: { k: string; content: ResumeContent
   }
 }
 
-export function ResumePreview({ data, editing = false, commit }: {
+/** Move `drag` to sit just before `target` in an ordered key list. */
+export function moveBefore(order: string[], drag: string, target: string): string[] {
+  if (drag === target) return order;
+  const without = order.filter((k) => k !== drag);
+  const idx = without.indexOf(target);
+  if (idx < 0) return order;
+  without.splice(idx, 0, drag);
+  return without;
+}
+
+export function ResumePreview({ data, editing = false, commit, rearrange = false, onReorder }: {
   data: ResumeData;
   editing?: boolean;
   commit?: Commit;
+  /** When true, sections can be dragged to reorder/move between columns. */
+  rearrange?: boolean;
+  onReorder?: (order: string[], sidebar?: string[]) => void;
 }) {
+  const [dragKey, setDragKey] = useState<string | null>(null);
   const tpl = getTemplate(data.templateId);
   const c = data.content;
   const dims = PAGE_DIMS[data.design.pageSize];
@@ -233,7 +247,37 @@ export function ResumePreview({ data, editing = false, commit }: {
   const twoCol = (data.design.columns ?? (tpl.layout === 'sidebar' ? 'two' : 'single')) === 'two';
   const sidebarSet = new Set(data.design.sidebarSections ?? (tpl.layout === 'sidebar' ? ['skills'] : []));
   const side = data.design.sidebarSide ?? 'left';
-  const cls = `paper tpl-${baseId}${twoCol ? ' two-col' : ''}${ec.on ? ' editing' : ''}`;
+  const cls = `paper tpl-${baseId}${twoCol ? ' two-col' : ''}${ec.on ? ' editing' : ''}${rearrange ? ' rearranging' : ''}`;
+
+  // Drop `drag` before `target`; when moving across columns, update membership.
+  const applyReorder = (drag: string, target: string, col: 'side' | 'main') => {
+    const order = moveBefore(data.sectionOrder, drag, target);
+    let sidebar: string[] | undefined;
+    if (twoCol) {
+      const set = new Set(sidebarSet);
+      if (col === 'side') set.add(drag); else set.delete(drag);
+      sidebar = Array.from(set);
+    }
+    onReorder?.(order, sidebar);
+    setDragKey(null);
+  };
+
+  // Wrap a section in a draggable shell only while rearranging (normal render,
+  // exports and the shared view are untouched, so divider CSS still works).
+  const renderSection = (k: string, col: 'side' | 'main'): ReactNode => {
+    const node = <Section k={k} content={c} isTech={isTech} ec={ec} />;
+    if (!rearrange) return <Section key={k} k={k} content={c} isTech={isTech} ec={ec} />;
+    return (
+      <div key={k} className={`r-drag-wrap${dragKey === k ? ' r-dragging' : ''}`} draggable
+        onDragStart={(e) => { setDragKey(k); e.dataTransfer.effectAllowed = 'move'; }}
+        onDragEnd={() => setDragKey(null)}
+        onDragOver={(e) => { if (dragKey && dragKey !== k) e.preventDefault(); }}
+        onDrop={(e) => { e.preventDefault(); if (dragKey) applyReorder(dragKey, k, col); }}>
+        <span className="r-drag-tag" aria-hidden>⠿ {k}</span>
+        {node}
+      </div>
+    );
+  };
 
   if (twoCol) {
     const sideKeys = visible.filter((k) => sidebarSet.has(k));
@@ -241,14 +285,18 @@ export function ResumePreview({ data, editing = false, commit }: {
     return (
       <div className={cls} data-heading={data.design.headingStyle} data-side={side} data-divider={divider} style={style}>
         <div className="r-layout">
-          <aside className="r-side">
+          <aside className="r-side"
+            onDragOver={(e) => { if (rearrange && dragKey) e.preventDefault(); }}
+            onDrop={(e) => { if (rearrange && dragKey) { e.preventDefault(); applyReorder(dragKey, dragKey, 'side'); } }}>
             {photo}
             {name}
             <ContactLine c={c} />
-            {sideKeys.map((k) => <Section key={k} k={k} content={c} isTech={isTech} ec={ec} />)}
+            {sideKeys.map((k) => renderSection(k, 'side'))}
           </aside>
-          <div className="r-main">
-            {mainKeys.map((k) => <Section key={k} k={k} content={c} isTech={isTech} ec={ec} />)}
+          <div className="r-main"
+            onDragOver={(e) => { if (rearrange && dragKey) e.preventDefault(); }}
+            onDrop={(e) => { if (rearrange && dragKey) { e.preventDefault(); applyReorder(dragKey, dragKey, 'main'); } }}>
+            {mainKeys.map((k) => renderSection(k, 'main'))}
           </div>
         </div>
       </div>
@@ -258,7 +306,7 @@ export function ResumePreview({ data, editing = false, commit }: {
   return (
     <div className={cls} data-heading={data.design.headingStyle} data-divider={divider} data-band={data.design.headerBand ? 'on' : undefined} style={style}>
       <header className="r-header">{photo}{name}<ContactLine c={c} /></header>
-      {visible.map((k) => <Section key={k} k={k} content={c} isTech={isTech} ec={ec} />)}
+      {visible.map((k) => renderSection(k, 'main'))}
     </div>
   );
 }

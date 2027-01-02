@@ -106,6 +106,7 @@ export function ResumeStudio() {
   const [qr, setQr] = useState<{ svg: string; modules: number } | null>(null);
   const [qrState, setQrState] = useState<'loading' | 'ok' | 'toolong'>('loading');
   const [editing, setEditing] = useState(false);
+  const [rearrange, setRearrange] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [pageInfo, setPageInfo] = useState<{ pages: number; overflow: boolean }>({ pages: 1, overflow: false });
   const previewRef = useRef<HTMLDivElement>(null);
@@ -411,8 +412,11 @@ export function ResumeStudio() {
         />
         <span className="save-pill" role="status" aria-live="polite"><span className={`save-dot ${save}`} />{busy ?? saveText}</span>
         <span className="spacer" />
-        <button className={`btn btn-sm ${editing ? 'btn-primary' : ''}`} onClick={() => { setEditing((v) => !v); setPane('preview'); }} aria-pressed={editing} title="Edit text directly on the page">
+        <button className={`btn btn-sm ${editing ? 'btn-primary' : ''}`} onClick={() => { setEditing((v) => !v); setRearrange(false); setPane('preview'); }} aria-pressed={editing} title="Edit text directly on the page">
           <Icon name={editing ? 'check' : 'file'} size={15} /> {editing ? 'Editing' : 'Edit on page'}
+        </button>
+        <button className={`btn btn-sm ${rearrange ? 'btn-primary' : ''}`} onClick={() => { setRearrange((v) => !v); setEditing(false); setPane('preview'); }} aria-pressed={rearrange} title="Drag sections on the preview to reorder them">
+          <Icon name={rearrange ? 'check' : 'drag'} size={15} /> {rearrange ? 'Done' : 'Rearrange'}
         </button>
         <button className="btn btn-sm btn-ghost btn-icon" onClick={undo} disabled={past.current.length === 0} aria-label="Undo" title="Undo (Ctrl+Z)"><Icon name="chevron-up" style={{ transform: 'rotate(-90deg)' }} /></button>
         <button className="btn btn-sm btn-ghost btn-icon" onClick={redo} disabled={future.current.length === 0} aria-label="Redo" title="Redo (Ctrl+Shift+Z)"><Icon name="chevron-down" style={{ transform: 'rotate(-90deg)' }} /></button>
@@ -476,7 +480,8 @@ export function ResumeStudio() {
             </div>
           )}
           <div className="preview-wrap" ref={previewRef}>
-            <ResumePreview data={project.data} editing={editing} commit={patchContent} />
+            <ResumePreview data={project.data} editing={editing} commit={patchContent} rearrange={rearrange}
+              onReorder={(order, sidebar) => patchData((d) => ({ ...d, sectionOrder: order, design: sidebar ? { ...d.design, sidebarSections: sidebar } : d.design }))} />
           </div>
         </div>
 
