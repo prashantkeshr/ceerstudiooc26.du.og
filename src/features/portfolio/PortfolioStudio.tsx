@@ -28,7 +28,9 @@ function ProjectCard({ p, index, count, onPatch, onMove, onDup, onRemove }: {
   onMove: (dir: -1 | 1) => void; onDup: () => void; onRemove: () => void;
 }) {
   const fileRef = useRef<HTMLInputElement>(null);
+  const galleryRef = useRef<HTMLInputElement>(null);
   const [imgErr, setImgErr] = useState<string | null>(null);
+  const gallery = p.gallery ?? [];
 
   const onImage = async (file: File) => {
     setImgErr(null);
@@ -36,6 +38,17 @@ function ProjectCard({ p, index, count, onPatch, onMove, onDup, onRemove }: {
     try { onPatch({ image: await fileToResizedDataUrl(file) }); }
     catch { setImgErr('Could not process that image.'); }
   };
+
+  const onGallery = async (files: File[]) => {
+    setImgErr(null);
+    const imgs = files.filter((f) => f.type.startsWith('image/'));
+    if (!imgs.length) { setImgErr('Please choose image files.'); return; }
+    try {
+      const added = await Promise.all(imgs.map((f) => fileToResizedDataUrl(f)));
+      onPatch({ gallery: [...gallery, ...added].slice(0, 8) });
+    } catch { setImgErr('Could not process one of those images.'); }
+  };
+  const removeGalleryAt = (i: number) => onPatch({ gallery: gallery.filter((_, j) => j !== i) });
 
   return (
     <div className="card" style={{ padding: 14, marginBottom: 12 }}>
@@ -54,9 +67,27 @@ function ProjectCard({ p, index, count, onPatch, onMove, onDup, onRemove }: {
             {p.image ? <img src={p.image} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <span className="faint" style={{ fontSize: 12 }}>No image</span>}
           </div>
           <div className="row" style={{ gap: 6, marginTop: 6 }}>
-            <button className="btn btn-sm" onClick={() => fileRef.current?.click()}><Icon name="upload" size={13} /> Image</button>
+            <button className="btn btn-sm" onClick={() => fileRef.current?.click()}><Icon name="upload" size={13} /> Cover</button>
             {p.image && <button className="btn btn-sm btn-ghost" onClick={() => onPatch({ image: '' })}>Remove</button>}
             <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) onImage(f); e.target.value = ''; }} />
+          </div>
+          {/* Gallery — extra screenshots shown on the website */}
+          {gallery.length > 0 && (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 4, marginTop: 8 }}>
+              {gallery.map((g, gi) => (
+                <div key={gi} style={{ position: 'relative', aspectRatio: '1', borderRadius: 6, overflow: 'hidden', border: '1px solid var(--border)' }}>
+                  <img src={g} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  <button className="btn btn-sm btn-icon" aria-label={`Remove image ${gi + 1}`} onClick={() => removeGalleryAt(gi)}
+                    style={{ position: 'absolute', top: 2, right: 2, width: 20, height: 20, minWidth: 0, padding: 0, background: 'rgba(0,0,0,0.6)', color: '#fff', borderColor: 'transparent' }}>
+                    <Icon name="x" size={12} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+          <div className="row" style={{ gap: 6, marginTop: 6 }}>
+            <button className="btn btn-sm btn-ghost" disabled={gallery.length >= 8} onClick={() => galleryRef.current?.click()}><Icon name="image" size={13} /> Add images{gallery.length ? ` (${gallery.length}/8)` : ''}</button>
+            <input ref={galleryRef} type="file" accept="image/*" multiple className="hidden" onChange={(e) => { onGallery(Array.from(e.target.files ?? [])); e.target.value = ''; }} />
           </div>
           {imgErr && <div className="sev-error" style={{ fontSize: 12, marginTop: 4 }}>{imgErr}</div>}
         </div>

@@ -108,6 +108,8 @@ export interface PortfolioProject {
   date: string;
   /** Optional cover image as a data URL (kept small; embedded in exports). */
   image: string;
+  /** Extra screenshots/images as data URLs, shown as a gallery below the cover. */
+  gallery?: string[];
 }
 
 /** A saved variant of the profile's content — e.g. a "Backend" or "Leadership"

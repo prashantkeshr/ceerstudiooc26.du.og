@@ -81,6 +81,8 @@ section h2{font-size:14px;text-transform:uppercase;letter-spacing:.12em;color:va
 .skillgroup{margin-bottom:10px}
 .skillgroup b{display:block;margin-bottom:5px;font-size:14px}
 .projects{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;margin:10px 0 2px}
+.card .gallery img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;border:1px solid var(--border);margin:0}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
 .card img{aspect-ratio:16/9;object-fit:cover;width:100%}
 .card .body{padding:14px}
@@ -169,7 +171,9 @@ function dateSpan(start: string, end: string, current?: boolean): string {
   return [start, e].filter(Boolean).join(' – ');
 }
 
-function sectionHtml(key: string, c: ResumeContent, data: WebsiteData, imgSrc: (p: PortfolioProject) => string): string {
+type ImgResolver = (p: PortfolioProject, which: 'cover' | number) => string;
+
+function sectionHtml(key: string, c: ResumeContent, data: WebsiteData, imgSrc: ImgResolver): string {
   switch (key) {
     case 'about':
       if (!data.about.trim()) return '';
@@ -182,7 +186,11 @@ function sectionHtml(key: string, c: ResumeContent, data: WebsiteData, imgSrc: (
       return `<section id="experience"><div class="wrap"><h2>Experience</h2>${c.experience.map((e) => `<div class="item"><h3>${esc(e.role)}${e.company ? ` · ${esc(e.company)}` : ''}</h3><div class="meta">${esc(dateSpan(e.start, e.end, e.current))}${e.location ? ` · ${esc(e.location)}` : ''}</div>${e.bullets.filter((b) => b.trim()).length ? `<ul>${e.bullets.filter((b) => b.trim()).map((b) => `<li>${escInline(b)}</li>`).join('')}</ul>` : ''}</div>`).join('')}</div></section>`;
     case 'projects':
       if (!data.projects.length) return '';
-      return `<section id="projects"><div class="wrap"><h2>Projects</h2><div class="projects">${data.projects.map((p) => `<article class="card">${p.image ? `<img src="${esc(imgSrc(p))}" alt="${esc(p.title)}">` : ''}<div class="body"><h3>${esc(p.title)}</h3>${p.summary ? `<p class="summary">${esc(p.summary)}</p>` : ''}${p.description ? `<p>${esc(p.description)}</p>` : ''}${p.tech.length ? `<div class="tags">${p.tech.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}<div class="links">${p.link ? `<a href="${esc(href(p.link))}">Link</a>` : ''}${p.repo ? `<a href="${esc(href(p.repo))}">Code</a>` : ''}${p.demo ? `<a href="${esc(href(p.demo))}">Demo</a>` : ''}</div></div></article>`).join('')}</div></div></section>`;
+      return `<section id="projects"><div class="wrap"><h2>Projects</h2><div class="projects">${data.projects.map((p) => {
+        const gallery = (p.gallery ?? []).filter(Boolean);
+        const galleryHtml = gallery.length ? `<div class="gallery">${gallery.map((_, i) => `<img src="${esc(imgSrc(p, i))}" alt="${esc(p.title)} — image ${i + 2}" loading="lazy">`).join('')}</div>` : '';
+        return `<article class="card">${p.image ? `<img src="${esc(imgSrc(p, 'cover'))}" alt="${esc(p.title)}">` : ''}<div class="body"><h3>${esc(p.title)}</h3>${p.summary ? `<p class="summary">${esc(p.summary)}</p>` : ''}${p.description ? `<p>${esc(p.description)}</p>` : ''}${galleryHtml}${p.tech.length ? `<div class="tags">${p.tech.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}<div class="links">${p.link ? `<a href="${esc(href(p.link))}">Link</a>` : ''}${p.repo ? `<a href="${esc(href(p.repo))}">Code</a>` : ''}${p.demo ? `<a href="${esc(href(p.demo))}">Demo</a>` : ''}</div></div></article>`;
+      }).join('')}</div></div></section>`;
     case 'education':
       if (!c.education.length) return '';
       return `<section id="education"><div class="wrap"><h2>Education</h2>${c.education.map((e) => `<div class="item"><h3>${esc(e.degree)}${e.institution ? ` · ${esc(e.institution)}` : ''}</h3><div class="meta">${esc(dateSpan(e.start, e.end))}</div>${e.details ? `<p>${escInline(e.details)}</p>` : ''}</div>`).join('')}</div></section>`;
@@ -197,7 +205,7 @@ function sectionHtml(key: string, c: ResumeContent, data: WebsiteData, imgSrc: (
   }
 }
 
-export function buildBody(data: WebsiteData, imgSrc: (p: PortfolioProject) => string): string {
+export function buildBody(data: WebsiteData, imgSrc: ImgResolver): string {
   const c = data.snapshot;
   const visible = data.sections.filter((s) => s.visible);
   const navLinks = visible.map((s) => `<a href="#${s.key}">${s.key[0].toUpperCase() + s.key.slice(1)}</a>`).join('');
@@ -246,7 +254,7 @@ function head(data: WebsiteData, opts: DocOptions): string {
 
 /** Self-contained HTML string for the in-app preview (and a valid standalone file). */
 export function renderPreviewHtml(data: WebsiteData): string {
-  const body = buildBody(data, (p) => p.image); // data URLs inline
+  const body = buildBody(data, (p, which) => (which === 'cover' ? p.image : (p.gallery?.[which] ?? ''))); // data URLs inline
   return `${head(data, { inlineAssets: true })}
 <body class="site-${data.templateId} lay-${webLayout(data.templateId)}">
 ${body}
@@ -269,18 +277,22 @@ function imageExt(dataUrl: string): string {
 
 /** The full file set for the downloadable ZIP. */
 export function generateSiteFiles(data: WebsiteData, siteName: string): SiteFile[] {
-  // Map each portfolio image to an asset file path.
-  const assetByProject = new Map<string, string>();
+  // Map each portfolio image (cover + gallery) to an asset file path.
+  const assetByKey = new Map<string, string>();
   const assetFiles: SiteFile[] = [];
+  const keyOf = (id: string, which: 'cover' | number) => `${id}:${which}`;
+  const addAsset = (id: string, which: 'cover' | number, dataUrl: string) => {
+    if (!dataUrl || !dataUrl.startsWith('data:')) return;
+    const suffix = which === 'cover' ? '' : `-g${which + 1}`;
+    const path = `assets/project-${id}${suffix}.${imageExt(dataUrl)}`;
+    assetByKey.set(keyOf(id, which), path);
+    assetFiles.push({ path, base64: dataUrl.split(',')[1] ?? '' });
+  };
   for (const p of data.projects) {
-    if (p.image && p.image.startsWith('data:')) {
-      const path = `assets/project-${p.id}.${imageExt(p.image)}`;
-      assetByProject.set(p.id, path);
-      const base64 = p.image.split(',')[1] ?? '';
-      assetFiles.push({ path, base64 });
-    }
+    addAsset(p.id, 'cover', p.image);
+    (p.gallery ?? []).forEach((g, i) => addAsset(p.id, i, g));
   }
-  const body = buildBody(data, (p) => assetByProject.get(p.id) ?? p.image);
+  const body = buildBody(data, (p, which) => assetByKey.get(keyOf(p.id, which)) ?? (which === 'cover' ? p.image : (p.gallery?.[which] ?? '')));
   const html = `${head(data, { inlineAssets: false })}
 <body class="site-${data.templateId} lay-${webLayout(data.templateId)}">
 ${body}
