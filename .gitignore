@@ -7,3 +7,9 @@ dev-dist
 .DS_Store
 .vscode/*
 !.vscode/extensions.json
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
