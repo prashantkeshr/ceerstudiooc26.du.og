@@ -95,6 +95,19 @@ export function Dashboard() {
     else navigate(`/resume/${p.id}`);
   };
 
+  // Entry points for features that otherwise live inside a studio.
+  const openResume = () => { const r = projects.find((p) => p.type === 'resume'); if (r) openProject(r); else setPickOpen(true); };
+  const openWebsite = () => { const w = projects.find((p) => p.type === 'website'); if (w) navigate(`/website/${w.id}`); else void createWebsite(); };
+
+  const highlights: { title: string; desc: string; go: () => void }[] = [
+    { title: 'Job Tracker', desc: 'Track applications through a Saved → Offer pipeline, with response-rate stats.', go: () => navigate('/tracker') },
+    { title: 'Brand Kit & Personas', desc: 'Sync colours & fonts across every document; save role-specific content personas.', go: () => navigate('/profile') },
+    { title: 'ATS X-Ray & JD match', desc: 'On-device parse-safety, 6-second heat-check & keyword-gap analysis with synonyms.', go: openResume },
+    { title: 'Selectable vector PDF', desc: 'True text-selectable, ATS-friendly PDF — in the Resume & Cover Letter studios.', go: openResume },
+    { title: 'Animated website themes', desc: 'Subtle or dynamic motion presets for your generated personal site.', go: openWebsite },
+    { title: 'LinkedIn PDF import', desc: 'Drop your LinkedIn “Save to PDF” — the two columns are separated automatically.', go: () => setImportPdf(true) },
+  ];
+
   const loadSample = async () => {
     const p = sampleProfile();
     const r = sampleResume(p);
@@ -150,6 +163,7 @@ export function Dashboard() {
         <button className="btn" onClick={createWebsite}><Icon name="home" size={16} /> New website</button>
         <button className="btn" onClick={() => navigate('/pdf')}><Icon name="print" size={16} /> PDF Studio</button>
         <button className="btn" onClick={() => navigate('/portfolio')}><Icon name="copy" size={16} /> Portfolio</button>
+        <button className="btn" onClick={() => navigate('/tracker')}><Icon name="check" size={16} /> Job Tracker</button>
         <button className="btn" onClick={() => navigate('/assets')}><Icon name="file" size={16} /> Assets</button>
         <button className="btn" onClick={() => navigate('/profile')}><Icon name="user" size={16} /> Edit Career Profile</button>
         <button className="btn" onClick={exportAll} disabled={projects.length === 0 && !hasProfile}><Icon name="download" size={16} /> Back up everything</button>
@@ -159,6 +173,24 @@ export function Dashboard() {
       </div>
 
       {restoreMsg && <div className="card" style={{ padding: 12, marginBottom: 16 }}><span className="muted" style={{ fontSize: 13 }}>{restoreMsg}</span></div>}
+
+      {/* Recently added — surface features that live inside the studios */}
+      <div className="row" style={{ alignItems: 'baseline', gap: 8, margin: '4px 0 10px' }}>
+        <h2 style={{ fontSize: 18, margin: 0 }}>Recently added</h2>
+        <span className="faint" style={{ fontSize: 12.5 }}>all local, all offline</span>
+      </div>
+      <div className="grid-cards" style={{ marginBottom: 22 }}>
+        {highlights.map((h) => (
+          <button key={h.title} className="card" onClick={h.go}
+            style={{ padding: 14, textAlign: 'left', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 4, border: '1px solid var(--border)' }}>
+            <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+              <strong style={{ fontSize: 14 }}>{h.title}</strong>
+              <span className="badge badge-available" style={{ fontSize: 10 }}>New</span>
+            </div>
+            <span className="faint" style={{ fontSize: 12.5, lineHeight: 1.45 }}>{h.desc}</span>
+          </button>
+        ))}
+      </div>
 
       {/* Projects */}
       <h2 style={{ fontSize: 18, marginBottom: 10 }}>Your projects {projects.length > 0 && <span className="faint">({projects.length})</span>}</h2>
