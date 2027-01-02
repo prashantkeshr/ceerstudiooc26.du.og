@@ -14,6 +14,7 @@ import { StatusBadge } from '../../components/ui/StatusBadge';
 import { Confirm } from '../../components/ui/Confirm';
 import { Icon } from '../../components/ui/Icon';
 import { ImportModal } from '../import/ImportModal';
+import { CareerPacketModal } from '../packet/CareerPacketModal';
 import type { ProjectEnvelope } from '../../core/models/types';
 
 function relTime(ts: number): string {
@@ -33,6 +34,7 @@ export function Dashboard() {
   const [pickOpen, setPickOpen] = useState(false);
   const [importDocx, setImportDocx] = useState(false);
   const [importPdf, setImportPdf] = useState(false);
+  const [packetOpen, setPacketOpen] = useState(false);
 
   // A file handed over by Diya opens the matching import window
   useEffect(() => {
@@ -167,6 +169,7 @@ export function Dashboard() {
         <button className="btn" onClick={() => navigate('/pdf')}><Icon name="print" size={16} /> PDF Studio</button>
         <button className="btn" onClick={() => navigate('/portfolio')}><Icon name="copy" size={16} /> Portfolio</button>
         <button className="btn" onClick={() => navigate('/tracker')}><Icon name="check" size={16} /> Job Tracker</button>
+        <button className="btn" onClick={() => setPacketOpen(true)}><Icon name="download" size={16} /> Career packet</button>
         <button className="btn" onClick={() => navigate('/assets')}><Icon name="file" size={16} /> Assets</button>
         <button className="btn" onClick={() => navigate('/profile')}><Icon name="user" size={16} /> Edit Career Profile</button>
         <button className="btn" onClick={exportAll} disabled={projects.length === 0 && !hasProfile}><Icon name="download" size={16} /> Back up everything</button>
@@ -240,6 +243,14 @@ export function Dashboard() {
           </div>
         ))}
       </div>
+
+      {packetOpen && (
+        <CareerPacketModal
+          projects={projects}
+          defaultName={profile.fullName}
+          onClose={() => setPacketOpen(false)}
+        />
+      )}
 
       {/* Template picker */}
       {pickOpen && (

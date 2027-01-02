@@ -20,6 +20,7 @@ export const FEATURES: Feature[] = [
   { id: 'template-customize', name: 'Template customization', status: 'available', note: 'Fonts, colors, spacing, heading style, section order & visibility.' },
   { id: 'photo-controls', name: 'Profile photo framing', status: 'available', note: 'Show/hide the photo and control its shape, size, ring, and which part shows (reframe via object-position) — all in the Design panel.' },
   { id: 'section-rearrange', name: 'Drag sections on the preview', status: 'available', note: 'A Rearrange mode lets you drag any section directly on the live resume to reorder it — and, in two-column templates, move it between the sidebar and main column.' },
+  { id: 'career-packet', name: 'Career packet (.zip)', status: 'available', note: 'Bundle a résumé, cover letter and website into one recruiter-ready .zip with ATS-friendly filenames (PDF/Word/text), built entirely in the browser — nothing uploaded.' },
   { id: 'career-profile', name: 'Career Profile', status: 'available', note: 'Reusable master content for all documents.' },
   { id: 'brand-kit', name: 'Brand Kit (sync across documents)', status: 'available', note: 'Define accent colour + heading/body fonts + page size + photo once; new documents start on-brand and one click syncs every existing resume, cover letter & website. Changes look only, never content.' },
   { id: 'star-bank', name: 'STAR story bank', status: 'available', note: 'Keep reusable Situation·Task·Action·Result interview stories on your profile and turn any into a results-first résumé bullet. Local only.' },
