@@ -9,6 +9,7 @@ import { TemplateThumb, thumbContent } from '../resume-studio/TemplateThumb';
 import { WEB_TEMPLATES } from '../../services/website/templates';
 import { WebsiteThumb } from './WebsiteThumb';
 import { ProjectThumb } from './ProjectThumb';
+import { DeviceShowcase } from './DeviceShowcase';
 import { sampleProfile, sampleResume } from '../../core/sampleData';
 import * as dbApi from '../../core/storage/db';
 import { buildBackup, parseBackup, download, safeFilename } from '../../services/exports/backup';
@@ -280,6 +281,9 @@ export function Dashboard() {
           ))}
         </div>
       </section>
+
+      {/* Device showcase — the live site on laptop + phone */}
+      <DeviceShowcase profile={showcaseProfile} />
 
       {/* Why it's different */}
       <section className="dash-section">
