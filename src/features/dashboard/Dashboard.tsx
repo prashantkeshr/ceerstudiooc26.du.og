@@ -6,6 +6,8 @@ import { TEMPLATES } from '../resume-studio/templates/registry';
 import { newResumeProject, newWebsiteProject, newCoverLetterProject, contentFromProfile, emptyContent } from '../../core/models/factory';
 import { applyBrandToResumeDesign, applyBrandToCoverLetterDesign, applyBrandToWebsiteTheme } from '../../services/brand/brand';
 import { TemplateThumb, thumbContent } from '../resume-studio/TemplateThumb';
+import { WEB_TEMPLATES } from '../../services/website/templates';
+import { WebsiteThumb } from './WebsiteThumb';
 import { sampleProfile, sampleResume } from '../../core/sampleData';
 import * as dbApi from '../../core/storage/db';
 import { buildBackup, parseBackup, download, safeFilename } from '../../services/exports/backup';
@@ -53,6 +55,17 @@ export function Dashboard() {
 
   const hasProfile = profile.fullName.trim().length > 0;
   const pickThumbC = useMemo(() => thumbContent(hasProfile ? contentFromProfile(profile) : emptyContent()), [hasProfile, profile]);
+  // Galleries always look real — fall back to the sample so empty profiles still showcase well.
+  const showcaseProfile = useMemo(() => (hasProfile ? profile : sampleProfile()), [hasProfile, profile]);
+  const showcaseC = useMemo(() => thumbContent(contentFromProfile(showcaseProfile)), [showcaseProfile]);
+  // Four visually distinct templates fan out in the hero.
+  const heroIds = useMemo(() => {
+    const want = ['spotlight', 'midnight', 'classic', 'cobalt', 'creative', 'technical'];
+    const have = new Set(TEMPLATES.map((t) => t.id));
+    const picked = want.filter((id) => have.has(id)).slice(0, 4);
+    while (picked.length < 4 && TEMPLATES[picked.length]) picked.push(TEMPLATES[picked.length].id);
+    return picked;
+  }, []);
 
   const createResume = async (templateId: string) => {
     const proj = newResumeProject({
@@ -80,8 +93,8 @@ export function Dashboard() {
     navigate(`/resume/${proj.id}`);
   };
 
-  const createWebsite = async () => {
-    const proj = newWebsiteProject({ title: hasProfile ? `${profile.fullName} — Website` : 'My website', templateId: 'standard', profile });
+  const createWebsite = async (templateId = 'standard') => {
+    const proj = newWebsiteProject({ title: hasProfile ? `${profile.fullName} — Website` : 'My website', templateId, profile });
     if (profile.brand) proj.data.theme = applyBrandToWebsiteTheme(proj.data.theme, profile.brand);
     await saveProjectRecord(proj);
     navigate(`/website/${proj.id}`);
@@ -100,18 +113,8 @@ export function Dashboard() {
     else navigate(`/resume/${p.id}`);
   };
 
-  // Entry points for features that otherwise live inside a studio.
+  // Entry point for the ATS tools, which live inside the résumé studio.
   const openResume = () => { const r = projects.find((p) => p.type === 'resume'); if (r) openProject(r); else setPickOpen(true); };
-  const openWebsite = () => { const w = projects.find((p) => p.type === 'website'); if (w) navigate(`/website/${w.id}`); else void createWebsite(); };
-
-  const highlights: { title: string; desc: string; go: () => void }[] = [
-    { title: 'Job Tracker', desc: 'Track applications through a Saved → Offer pipeline, with response-rate stats.', go: () => navigate('/tracker') },
-    { title: 'Brand Kit & Personas', desc: 'Sync colours & fonts across every document; save role-specific content personas.', go: () => navigate('/profile') },
-    { title: 'ATS X-Ray & JD match', desc: 'On-device parse-safety, 6-second heat-check & keyword-gap analysis with synonyms.', go: openResume },
-    { title: 'Selectable vector PDF', desc: 'True text-selectable, ATS-friendly PDF — in the Resume & Cover Letter studios.', go: openResume },
-    { title: 'Animated website themes', desc: 'Subtle or dynamic motion presets for your generated personal site.', go: openWebsite },
-    { title: 'LinkedIn PDF import', desc: 'Drop your LinkedIn “Save to PDF” — the two columns are separated automatically.', go: () => setImportPdf(true) },
-  ];
 
   const loadSample = async () => {
     const p = sampleProfile();
@@ -142,13 +145,10 @@ export function Dashboard() {
   };
 
 
-  return (
-    <div className="content">
-      <div className="page-head">
-        <h1>Your career workspace</h1>
-        <p>One profile, many documents — built entirely in your browser. Nothing is uploaded.</p>
-      </div>
+  const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
+  return (
+    <div className="content dash">
       {!storageOk && (
         <div className="card" style={{ padding: 14, marginBottom: 16, borderColor: 'var(--warning)' }}>
           <strong className="sev-warning"><Icon name="alert" size={15} /> Local storage is unavailable</strong>
@@ -159,90 +159,152 @@ export function Dashboard() {
         </div>
       )}
 
-      {/* Quick actions */}
-      <div className="row-wrap" style={{ marginBottom: 20 }}>
-        <button className="btn btn-primary" onClick={() => setPickOpen(true)}><Icon name="plus" size={16} /> New resume</button>
-        <button className="btn" onClick={() => setImportDocx(true)}><Icon name="file" size={16} /> Import from Word</button>
-        <button className="btn" onClick={() => setImportPdf(true)}><Icon name="file" size={16} /> Rebuild from PDF</button>
-        <button className="btn" onClick={createCoverLetter}><Icon name="file" size={16} /> New cover letter</button>
-        <button className="btn" onClick={createWebsite}><Icon name="home" size={16} /> New website</button>
-        <button className="btn" onClick={() => navigate('/pdf')}><Icon name="print" size={16} /> PDF Studio</button>
-        <button className="btn" onClick={() => navigate('/portfolio')}><Icon name="copy" size={16} /> Portfolio</button>
-        <button className="btn" onClick={() => navigate('/tracker')}><Icon name="check" size={16} /> Job Tracker</button>
-        <button className="btn" onClick={() => setPacketOpen(true)}><Icon name="download" size={16} /> Career packet</button>
-        <button className="btn" onClick={() => navigate('/assets')}><Icon name="file" size={16} /> Assets</button>
-        <button className="btn" onClick={() => navigate('/profile')}><Icon name="user" size={16} /> Edit Career Profile</button>
-        <button className="btn" onClick={exportAll} disabled={projects.length === 0 && !hasProfile}><Icon name="download" size={16} /> Back up everything</button>
-        <button className="btn" onClick={() => fileRef.current?.click()}><Icon name="upload" size={16} /> Restore backup</button>
-        {projects.length === 0 && <button className="btn btn-ghost" onClick={loadSample}>Load sample data</button>}
-        <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) onRestoreFile(f); e.target.value = ''; }} />
-      </div>
-
-      {restoreMsg && <div className="card" style={{ padding: 12, marginBottom: 16 }}><span className="muted" style={{ fontSize: 13 }}>{restoreMsg}</span></div>}
-
-      {/* Recently added — surface features that live inside the studios */}
-      <div className="row" style={{ alignItems: 'baseline', gap: 8, margin: '4px 0 10px' }}>
-        <h2 style={{ fontSize: 18, margin: 0 }}>Recently added</h2>
-        <span className="faint" style={{ fontSize: 12.5 }}>all local, all offline</span>
-      </div>
-      <div className="grid-cards" style={{ marginBottom: 22 }}>
-        {highlights.map((h) => (
-          <button key={h.title} className="card" onClick={h.go}
-            style={{ padding: 14, textAlign: 'left', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 4, border: '1px solid var(--border)' }}>
-            <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-              <strong style={{ fontSize: 14 }}>{h.title}</strong>
-              <span className="badge badge-available" style={{ fontSize: 10 }}>New</span>
-            </div>
-            <span className="faint" style={{ fontSize: 12.5, lineHeight: 1.45 }}>{h.desc}</span>
-          </button>
-        ))}
-      </div>
-
-      {/* Projects */}
-      <h2 style={{ fontSize: 18, marginBottom: 10 }}>Your projects {projects.length > 0 && <span className="faint">({projects.length})</span>}</h2>
-      {projects.length === 0 ? (
-        <div className="card" style={{ padding: 28, textAlign: 'center' }}>
-          <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 4 }}>No projects yet</div>
-          <p className="muted" style={{ marginTop: 0 }}>Create your first resume, or load sample data to explore.</p>
-          <div className="row" style={{ justifyContent: 'center', marginTop: 8 }}>
-            <button className="btn btn-primary" onClick={() => setPickOpen(true)}><Icon name="plus" size={15} /> New resume</button>
-            <button className="btn" onClick={loadSample}>Load sample data</button>
+      {/* Hero — the live documents are the star */}
+      <header className="dash-hero">
+        <div className="dash-hero-glow" aria-hidden />
+        <div>
+          <p className="dash-eyebrow"><span className="dot" /> Private workspace — nothing leaves your browser</p>
+          <h1 className="dash-title">Make your work look as good as it is.</h1>
+          <p className="dash-lead">Résumés, cover letters, a portfolio and a personal site — all from one profile, crafted right here in your browser. No account. No uploads.</p>
+          <div className="dash-cta">
+            <button className="dash-btn dash-btn-primary" onClick={() => setPickOpen(true)}><Icon name="plus" size={17} /> Start a résumé</button>
+            <button className="dash-btn dash-btn-ghost" onClick={() => scrollTo('dash-templates')}>See all templates</button>
+          </div>
+          <div className="dash-trust">
+            <span>No account</span><span>Works offline</span><span>Your data stays local</span><span>Export anytime</span>
           </div>
         </div>
-      ) : (
-        <div className="grid-cards">
-          {projects.map((p: ProjectEnvelope) => (
-            <div key={p.id} className="card" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <div className="row" style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                <div style={{ fontWeight: 700, lineHeight: 1.3 }}>{p.title}</div>
-                <span className="badge badge-coming-soon" style={{ textTransform: 'capitalize' }}>{p.type}</span>
-              </div>
-              <div className="faint" style={{ fontSize: 12.5 }}>
-                {'templateId' in (p.data as object) ? `${(p.data as { templateId: string }).templateId} · ` : ''}edited {relTime(p.updatedAt)}
-              </div>
-              <div className="row" style={{ marginTop: 'auto', gap: 6 }}>
-                <button className="btn btn-sm btn-primary" onClick={() => openProject(p)}>Open</button>
-                <button className="btn btn-sm btn-ghost btn-danger" onClick={() => setConfirmDelete(p.id)}><Icon name="trash" size={14} /></button>
-              </div>
+        <div className="dash-stack" aria-hidden>
+          {heroIds.map((id, i) => (
+            <div key={id} className={`dash-paper dash-paper-${i}`}>
+              <TemplateThumb templateId={id} content={showcaseC} pageSize="a4" />
             </div>
           ))}
         </div>
-      )}
+      </header>
+
+      {restoreMsg && <div className="card" style={{ padding: 12, margin: '16px 0 0' }}><span className="muted" style={{ fontSize: 13 }}>{restoreMsg}</span></div>}
+
+      {/* Résumé templates — live gallery */}
+      <section className="dash-section" id="dash-templates">
+        <div className="dash-section-head">
+          <h2>The templates <span className="dash-count">{TEMPLATES.length}</span></h2>
+          <button className="btn btn-sm" onClick={() => setPickOpen(true)}><Icon name="plus" size={14} /> Start a résumé</button>
+        </div>
+        <p className="dash-section-sub">Real, ATS-safe documents — not mockups. Click any one to start editing it live.</p>
+        <div className="dash-gallery">
+          {TEMPLATES.map((t) => (
+            <button key={t.id} className="dash-tile" onClick={() => createResume(t.id)} title={t.description}>
+              <div className="dash-tile-paper"><TemplateThumb templateId={t.id} content={showcaseC} pageSize="a4" /></div>
+              <div className="dash-tile-foot">
+                <span className="dash-tile-name">{t.name}</span>
+                <span className="dash-tile-go">Use →</span>
+              </div>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* Personal-site themes — live previews */}
+      <section className="dash-section">
+        <div className="dash-section-head">
+          <h2>Personal-site themes <span className="dash-count">{WEB_TEMPLATES.length}</span></h2>
+          <button className="btn btn-sm" onClick={() => createWebsite()}><Icon name="home" size={14} /> Build a site</button>
+        </div>
+        <p className="dash-section-sub">Generate a personal website from the same profile — each theme is a full, static site you own and can host anywhere.</p>
+        <div className="dash-sites">
+          {WEB_TEMPLATES.map((t) => (
+            <button key={t.id} className="dash-site" onClick={() => createWebsite(t.id)} title={t.desc}>
+              <div className="dash-site-chrome" aria-hidden><i /><i /><i /></div>
+              <WebsiteThumb templateId={t.id} profile={showcaseProfile} />
+              <div className="dash-site-foot">
+                <span className="dash-site-name">{t.name}</span>
+                <span className="dash-site-desc">{t.desc}</span>
+              </div>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* Why it's different */}
+      <section className="dash-section">
+        <div className="dash-section-head"><h2>Why it’s different</h2></div>
+        <div className="dash-why">
+          <div className="dash-why-row"><div className="dash-why-k">Completely private</div><div className="dash-why-v">Everything runs in your browser. <b>No account, no servers, no uploads</b> — your career history never leaves your device.</div></div>
+          <div className="dash-why-row"><div className="dash-why-k">Breadth, not filler</div><div className="dash-why-v"><b>{TEMPLATES.length} résumé templates</b> and <b>{WEB_TEMPLATES.length} site themes</b>, plus cover letters, a portfolio and PDF tools — one profile feeds them all.</div></div>
+          <div className="dash-why-row"><div className="dash-why-k">Built to pass ATS</div><div className="dash-why-v">True text-selectable PDFs, an on-device <b>ATS X-ray</b> and keyword-gap checks — so a machine reads you as clearly as a person does.</div></div>
+          <div className="dash-why-row"><div className="dash-why-k">Yours to keep</div><div className="dash-why-v">Export to PDF, Word, a one-file site or a single <b>career packet</b>. Back everything up as JSON and restore it on any device.</div></div>
+          <div className="dash-why-row"><div className="dash-why-k">Works offline</div><div className="dash-why-v">Install it as an app and keep working with no connection — it’s a full offline PWA.</div></div>
+        </div>
+      </section>
+
+      {/* Your work */}
+      <section className="dash-section">
+        <div className="dash-section-head"><h2>Your work {projects.length > 0 && <span className="dash-count">{projects.length}</span>}</h2></div>
+        {projects.length === 0 ? (
+          <div className="card" style={{ padding: 28, textAlign: 'center' }}>
+            <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 4 }}>Nothing here yet</div>
+            <p className="muted" style={{ marginTop: 0 }}>Start from a template above, or load sample data to explore everything first.</p>
+            <div className="row" style={{ justifyContent: 'center', marginTop: 8 }}>
+              <button className="btn btn-primary" onClick={() => setPickOpen(true)}><Icon name="plus" size={15} /> Start a résumé</button>
+              <button className="btn" onClick={loadSample}>Load sample data</button>
+            </div>
+          </div>
+        ) : (
+          <div className="grid-cards">
+            {projects.map((p: ProjectEnvelope) => (
+              <div key={p.id} className="card" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <div className="row" style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                  <div style={{ fontWeight: 700, lineHeight: 1.3 }}>{p.title}</div>
+                  <span className="badge badge-coming-soon" style={{ textTransform: 'capitalize' }}>{p.type}</span>
+                </div>
+                <div className="faint" style={{ fontSize: 12.5 }}>
+                  {'templateId' in (p.data as object) ? `${(p.data as { templateId: string }).templateId} · ` : ''}edited {relTime(p.updatedAt)}
+                </div>
+                <div className="row" style={{ marginTop: 'auto', gap: 6 }}>
+                  <button className="btn btn-sm btn-primary" onClick={() => openProject(p)}>Open</button>
+                  <button className="btn btn-sm btn-ghost btn-danger" onClick={() => setConfirmDelete(p.id)}><Icon name="trash" size={14} /></button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Everything else, one drawer */}
+        <div className="dash-actions">
+          <button className="btn" onClick={createCoverLetter}><Icon name="file" size={16} /> New cover letter</button>
+          <button className="btn" onClick={() => setImportDocx(true)}><Icon name="file" size={16} /> Import from Word</button>
+          <button className="btn" onClick={() => setImportPdf(true)}><Icon name="file" size={16} /> Rebuild from PDF</button>
+          <button className="btn" onClick={openResume}><Icon name="check" size={16} /> ATS X-ray</button>
+          <button className="btn" onClick={() => navigate('/pdf')}><Icon name="print" size={16} /> PDF Studio</button>
+          <button className="btn" onClick={() => navigate('/portfolio')}><Icon name="copy" size={16} /> Portfolio</button>
+          <button className="btn" onClick={() => navigate('/tracker')}><Icon name="check" size={16} /> Job Tracker</button>
+          <button className="btn" onClick={() => setPacketOpen(true)}><Icon name="download" size={16} /> Career packet</button>
+          <button className="btn" onClick={() => navigate('/assets')}><Icon name="file" size={16} /> Assets</button>
+          <button className="btn" onClick={() => navigate('/profile')}><Icon name="user" size={16} /> Career Profile</button>
+          <button className="btn" onClick={exportAll} disabled={projects.length === 0 && !hasProfile}><Icon name="download" size={16} /> Back up everything</button>
+          <button className="btn" onClick={() => fileRef.current?.click()}><Icon name="upload" size={16} /> Restore backup</button>
+          {projects.length === 0 && <button className="btn btn-ghost" onClick={loadSample}>Load sample data</button>}
+          <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) onRestoreFile(f); e.target.value = ''; }} />
+        </div>
+      </section>
 
       {/* Feature availability */}
-      <h2 style={{ fontSize: 18, margin: '30px 0 10px' }}>What’s available</h2>
-      <p className="muted" style={{ marginTop: 0, fontSize: 13.5 }}>Honest status for every planned capability. Nothing here pretends to work before it does.</p>
-      <div className="card" style={{ padding: 6 }}>
-        {FEATURES.map((f) => (
-          <div key={f.id} className="row" style={{ justifyContent: 'space-between', padding: '9px 12px', borderBottom: '1px solid var(--border)', gap: 10 }}>
-            <div>
-              <div style={{ fontWeight: 600, fontSize: 14 }}>{f.name}</div>
-              {f.note && <div className="faint" style={{ fontSize: 12 }}>{f.note}</div>}
+      <section className="dash-section">
+        <div className="dash-section-head"><h2>What’s available</h2></div>
+        <p className="dash-section-sub">Honest status for every planned capability. Nothing here pretends to work before it does.</p>
+        <div className="card" style={{ padding: 6 }}>
+          {FEATURES.map((f) => (
+            <div key={f.id} className="row" style={{ justifyContent: 'space-between', padding: '9px 12px', borderBottom: '1px solid var(--border)', gap: 10 }}>
+              <div>
+                <div style={{ fontWeight: 600, fontSize: 14 }}>{f.name}</div>
+                {f.note && <div className="faint" style={{ fontSize: 12 }}>{f.note}</div>}
+              </div>
+              <StatusBadge status={f.status} />
             </div>
-            <StatusBadge status={f.status} />
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      </section>
 
       {packetOpen && (
         <CareerPacketModal

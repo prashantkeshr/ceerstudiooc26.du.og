@@ -1,0 +1,189 @@
+/* ===========================================================================
+   Premium dashboard — "the studio at night".
+   A showroom for the real, live documents this tool makes. Scoped under .dash
+   so it never leaks into the studios (which keep the neutral app tokens).
+   The live template/site previews reuse the existing .tpl-live scaler; we only
+   re-size it per context via the ancestor selectors below.
+   ========================================================================== */
+
+.dash {
+  --dash-ink: #17152e;
+  --dash-ink-2: #251a49;
+  --dash-ink-3: #0f0e22;
+  --dash-on-ink: #f3f1ff;
+  --dash-on-ink-soft: #b7b2d6;
+  --dash-line: rgba(255, 255, 255, 0.12);
+  --dash-g1: #8b7bff; /* violet */
+  --dash-g2: #3fd0d8; /* cyan   */
+  --dash-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+}
+
+/* --- Section rhythm ------------------------------------------------------- */
+.dash-section { margin: 40px 0 0; }
+.dash-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 0 0 16px; flex-wrap: wrap; }
+.dash-section-head h2 {
+  font-family: var(--dash-display);
+  font-size: clamp(22px, 2.6vw, 30px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.05;
+  margin: 0;
+}
+.dash-section-head .dash-count { color: var(--text-faint); font-weight: 400; font-size: 0.6em; }
+.dash-section-sub { color: var(--text-soft); font-size: 13.5px; margin: -8px 0 16px; max-width: 62ch; }
+
+/* --- Hero ----------------------------------------------------------------- */
+.dash-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  background: linear-gradient(135deg, var(--dash-ink-3) 0%, var(--dash-ink) 48%, var(--dash-ink-2) 100%);
+  color: var(--dash-on-ink);
+  padding: clamp(28px, 5vw, 56px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 28px;
+  align-items: center;
+  isolation: isolate;
+}
+.dash-hero-glow {
+  position: absolute;
+  z-index: 0;
+  inset: auto -10% -40% auto;
+  right: -6%;
+  top: -30%;
+  width: 62%;
+  height: 150%;
+  background: radial-gradient(45% 45% at 60% 40%, color-mix(in srgb, var(--dash-g1) 70%, transparent), transparent 70%),
+              radial-gradient(40% 40% at 75% 70%, color-mix(in srgb, var(--dash-g2) 60%, transparent), transparent 70%);
+  filter: blur(18px);
+  opacity: 0.85;
+  pointer-events: none;
+}
+.dash-hero > *:not(.dash-hero-glow) { position: relative; z-index: 1; }
+
+.dash-eyebrow {
+  display: inline-flex; align-items: center; gap: 9px;
+  font-size: 13px; font-weight: 500; color: var(--dash-on-ink-soft);
+  margin: 0 0 18px;
+}
+.dash-eyebrow .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--dash-g2); box-shadow: 0 0 10px var(--dash-g2); }
+
+.dash-title {
+  font-family: var(--dash-display);
+  font-weight: 600;
+  font-size: clamp(30px, 4.3vw, 50px);
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+  margin: 0 0 16px;
+  max-width: 15ch;
+}
+.dash-title em { font-style: italic; }
+.dash-lead { color: var(--dash-on-ink-soft); font-size: clamp(15px, 1.6vw, 17px); line-height: 1.55; max-width: 46ch; margin: 0 0 26px; }
+
+.dash-cta { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.dash-btn {
+  appearance: none; border: 0; cursor: pointer; font: inherit; font-weight: 600; font-size: 15px;
+  padding: 12px 22px; border-radius: 12px; display: inline-flex; align-items: center; gap: 9px;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
+.dash-btn-primary { background: linear-gradient(120deg, var(--dash-g1), var(--dash-g2)); color: #10102a; box-shadow: 0 10px 28px -10px var(--dash-g1); }
+.dash-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 16px 34px -10px var(--dash-g1); }
+.dash-btn-ghost { background: rgba(255, 255, 255, 0.08); color: var(--dash-on-ink); border: 1px solid var(--dash-line); }
+.dash-btn-ghost:hover { background: rgba(255, 255, 255, 0.15); transform: translateY(-2px); }
+
+.dash-trust { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 26px 0 0; font-size: 12.5px; color: var(--dash-on-ink-soft); }
+.dash-trust span { display: inline-flex; align-items: center; gap: 7px; }
+.dash-trust span::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--dash-g2); opacity: 0.85; }
+
+/* Fanned live pages in the hero */
+.dash-stack { position: relative; height: clamp(260px, 30vw, 340px); }
+.dash-stack .dash-paper {
+  position: absolute; top: 50%; left: 50%;
+  border-radius: 8px; overflow: hidden; background: #fff;
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.55), 0 6px 18px rgba(0, 0, 0, 0.35);
+  transform-origin: bottom center;
+  animation: dash-float 9s ease-in-out infinite;
+}
+.dash-stack .tpl-live { width: 172px; height: 243px; border: 0; border-radius: 0; margin: 0; }
+.dash-stack .tpl-live-scale { width: 794px; transform: scale(0.2166); }
+.dash-paper-0 { margin: -130px 0 0 -150px; rotate: -13deg; z-index: 1; animation-delay: 0s; }
+.dash-paper-1 { margin: -122px 0 0 -86px;  rotate: -4deg;  z-index: 2; animation-delay: 0.6s; }
+.dash-paper-2 { margin: -126px 0 0 -18px;  rotate: 6deg;   z-index: 3; animation-delay: 1.2s; }
+.dash-paper-3 { margin: -118px 0 0 52px;   rotate: 15deg;  z-index: 2; animation-delay: 1.8s; }
+@keyframes dash-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+/* --- Live template gallery ------------------------------------------------ */
+.dash-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 16px; }
+.dash-tile {
+  position: relative; text-align: left; cursor: pointer;
+  border: 1px solid var(--border); border-radius: 14px; background: var(--surface);
+  padding: 10px; display: flex; flex-direction: column; gap: 9px;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.dash-tile:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+.dash-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.dash-tile-paper { position: relative; border-radius: 9px; overflow: hidden; background: #fff; box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.06); align-self: center; }
+.dash-gallery .tpl-live { width: 100%; height: auto; aspect-ratio: 794 / 1123; border: 0; border-radius: 0; margin: 0; }
+.dash-gallery .dash-tile-paper { width: 100%; }
+.dash-gallery .tpl-live-scale { width: 794px; transform-origin: top left; }
+/* Scale the 794px page to the tile width via a container query unit. */
+@supports (width: 1cqw) {
+  .dash-tile-paper { container-type: inline-size; }
+  .dash-gallery .tpl-live-scale { transform: scale(calc(100cqw / 794)); }
+}
+@supports not (width: 1cqw) {
+  .dash-gallery .tpl-live-scale { transform: scale(0.19); }
+}
+.dash-tile-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 2px 2px; }
+.dash-tile-name { font-weight: 600; font-size: 13px; }
+.dash-tile-go {
+  font-size: 11.5px; font-weight: 600; color: var(--accent);
+  opacity: 0; transform: translateX(-4px); transition: opacity 0.16s ease, transform 0.16s ease;
+}
+.dash-tile:hover .dash-tile-go, .dash-tile:focus-visible .dash-tile-go { opacity: 1; transform: translateX(0); }
+
+/* --- Site theme gallery (live iframes) ------------------------------------ */
+.dash-sites { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.dash-site {
+  text-align: left; cursor: pointer; border: 1px solid var(--border); border-radius: 14px;
+  background: var(--surface); overflow: hidden; display: flex; flex-direction: column;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.dash-site:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+.dash-site:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.dash-site-chrome { display: flex; align-items: center; gap: 6px; padding: 9px 12px; border-bottom: 1px solid var(--border); background: var(--surface-2); }
+.dash-site-chrome i { width: 9px; height: 9px; border-radius: 50%; background: var(--border-strong); display: block; }
+.dash-site-frame { position: relative; width: 100%; aspect-ratio: 16 / 12; overflow: hidden; background: #fff; container-type: inline-size; }
+.dash-site-frame iframe { position: absolute; top: 0; left: 0; width: 1440px; height: 2000px; border: 0; transform-origin: top left; pointer-events: none; }
+@supports (width: 1cqw) { .dash-site-frame iframe { transform: scale(calc(100cqw / 1440)); } }
+@supports not (width: 1cqw) { .dash-site-frame iframe { transform: scale(0.18); } }
+.dash-site-frame .dash-site-ph { position: absolute; inset: 0; display: grid; place-items: center; color: var(--text-faint); font-size: 12px; }
+.dash-site-foot { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; gap: 8px; }
+.dash-site-name { font-weight: 600; font-size: 13.5px; }
+.dash-site-desc { font-size: 11.5px; color: var(--text-faint); }
+
+/* --- Why it's different (editorial strip, not a card kit) ----------------- */
+.dash-why { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.dash-why-row { display: grid; grid-template-columns: 180px 1fr; gap: 20px; padding: 18px 2px; border-top: 1px solid var(--border); align-items: start; }
+.dash-why-row:first-child { border-top: 0; }
+.dash-why-k { font-family: var(--dash-display); font-size: 19px; font-weight: 600; letter-spacing: -0.01em; }
+.dash-why-v { color: var(--text-soft); font-size: 14px; line-height: 1.55; max-width: 64ch; }
+.dash-why-v b { color: var(--text); font-weight: 600; }
+
+/* --- Refined action bar --------------------------------------------------- */
+.dash-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 14px; }
+
+@media (max-width: 860px) {
+  .dash-hero { grid-template-columns: 1fr; }
+  .dash-stack { height: 280px; order: 2; }
+  .dash-why-row { grid-template-columns: 1fr; gap: 6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dash-stack .dash-paper { animation: none; }
+  .dash-btn, .dash-tile, .dash-site { transition: none; }
+}

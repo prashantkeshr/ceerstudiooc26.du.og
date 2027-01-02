@@ -7,7 +7,7 @@ test('dashboard loads with the brand and a create action', async ({ page }) => {
 
   await page.goto('/');
   await expect(page.getByText('Career Studio').first()).toBeVisible();
-  await expect(page.getByRole('button', { name: 'New resume' }).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Start a résumé' }).first()).toBeVisible();
 
   // The PWA/service-worker and a missing favicon can log benign noise; fail only
   // on real app errors.

@@ -7,6 +7,7 @@ import { connectDiya } from './connect/diya';
 import './styles/fonts.css';
 import './styles/global.css';
 import './styles/resume-templates.css';
+import './styles/dashboard.css';
 
 connectDiya();
 

@@ -3,7 +3,7 @@ import { test, expect, type Page } from '@playwright/test';
 /** Create a fresh résumé from the template picker and land in the editor. */
 async function createResume(page: Page) {
   await page.goto('/');
-  await page.getByRole('button', { name: 'New resume' }).first().click();
+  await page.getByRole('button', { name: 'Start a résumé' }).first().click();
   const dialog = page.getByRole('dialog', { name: 'Choose a template' });
   await expect(dialog).toBeVisible();
   await dialog.locator('.tpl-opt').first().click();
