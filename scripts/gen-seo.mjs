@@ -25,12 +25,12 @@ const NICHES = [
     slug: 'resume-builder',
     title: 'Free Resume Builder — Online, Private, No Sign-Up',
     h1: 'Free online resume builder',
-    desc: 'Build a professional, ATS-friendly resume free in your browser. 12 templates, live preview, PDF & DOCX export. No account, no uploads — your data stays on your device.',
+    desc: 'Build a professional, ATS-friendly resume free in your browser. 28 templates, live preview, PDF & DOCX export. No account, no uploads — your data stays on your device.',
     keywords: 'free resume builder, online resume maker, resume creator, ATS resume, resume generator, build a resume, professional resume, no sign up resume',
     lead: 'Career Studio is a free resume builder that runs entirely in your browser. There is no account to create and nothing is uploaded to a server — every edit stays on your own device. Pick a template, type your details into a structured editor or straight onto the live preview, and export a clean PDF or editable Word document in seconds.',
     body: 'Most resume builders lock exports behind a paywall or quietly store your personal history on their servers. Career Studio does neither. It is a privacy-first, offline-capable web app: your resume is saved locally, works without a connection once loaded, and is yours to export whenever you like. Keep one reusable career profile and spin off as many tailored resumes as you need for different roles.',
     features: [
-      '12 distinct, recruiter-friendly templates (single- and two-column)',
+      '28 distinct, recruiter-friendly templates (single- and two-column)',
       'Structured editor plus click-to-edit directly on the live preview',
       'Export to PDF and editable Word (.docx), or plain text and JSON backup',
       'Deterministic resume checks and a rule-based writing assistant — no AI, nothing sent anywhere',
@@ -111,7 +111,7 @@ const NICHES = [
   },
   {
     slug: 'resume-templates',
-    title: 'Free Resume Templates — 12 ATS-Friendly Designs',
+    title: 'Free Resume Templates — 28 ATS-Friendly Designs',
     h1: 'Free resume templates',
     desc: '12 free, professional, ATS-friendly resume templates. Single- and two-column designs you can customize live — fonts, colours, layout — then export to PDF or Word.',
     keywords: 'free resume templates, resume template, ATS resume template, professional resume design, two column resume, modern resume template, CV template',
@@ -418,7 +418,7 @@ Career Studio keeps professional content separate from design, so one reusable p
 ${NICHES.map((n) => `- [${n.h1}](${BASE}/${n.slug}/): ${n.desc}`).join('\n')}
 
 ## Notable features
-- 12 ATS-friendly resume/CV templates, live customization (fonts, colours, columns, spacing)
+- 28 ATS-friendly resume/CV templates, live customization (fonts, colours, columns, spacing)
 - Cover letter builder with deterministic review checks
 - Job Match: paste a job description to see covered vs missing keywords (local, no AI)
 - PDF Studio: merge, split, rotate, annotate, OCR, PDF-to-resume

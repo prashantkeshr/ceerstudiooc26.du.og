@@ -124,7 +124,10 @@ export function DesignPanel({ data, patchData }: { data: ResumeData; patchData: 
         headingStyle: t.defaults.heading,
         columns: isTwo ? 'two' : 'single',
         sidebarSections: isTwo ? (prev.design.sidebarSections?.length ? prev.design.sidebarSections : ['skills']) : [],
-        sidebarSide: id === 'corporate' ? 'right' : 'left',
+        sidebarSide: t.defaults.side ?? 'left',
+        headerBand: t.defaults.band ?? false,
+        divider: t.defaults.divider ?? 'none',
+        showPhoto: t.defaults.photo ?? false,
       },
     };
   });

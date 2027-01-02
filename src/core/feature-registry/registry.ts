@@ -16,7 +16,7 @@ export interface Feature {
 export const FEATURES: Feature[] = [
   { id: 'resume-editor', name: 'Resume editor', status: 'available' },
   { id: 'live-preview', name: 'Live resume preview', status: 'available' },
-  { id: 'templates', name: 'Resume templates', status: 'available', note: '12 distinct templates, single- and two-column; fully customizable.' },
+  { id: 'templates', name: 'Resume templates', status: 'available', note: '28 distinct templates, single- and two-column; fully customizable.' },
   { id: 'template-customize', name: 'Template customization', status: 'available', note: 'Fonts, colors, spacing, heading style, section order & visibility.' },
   { id: 'career-profile', name: 'Career Profile', status: 'available', note: 'Reusable master content for all documents.' },
   { id: 'brand-kit', name: 'Brand Kit (sync across documents)', status: 'available', note: 'Define accent colour + heading/body fonts + page size + photo once; new documents start on-brand and one click syncs every existing resume, cover letter & website. Changes look only, never content.' },

@@ -66,7 +66,10 @@ export function Dashboard() {
       accent: def.accent, fontFamily: def.font, headingFont: def.headingFont ?? def.font, headingStyle: def.heading,
       columns: isTwo ? 'two' : 'single',
       sidebarSections: isTwo ? ['skills'] : [],
-      sidebarSide: templateId === 'corporate' ? 'right' : 'left',
+      sidebarSide: def.side ?? 'left',
+      headerBand: def.band ?? false,
+      divider: def.divider ?? 'none',
+      showPhoto: def.photo ?? false,
     };
     // A saved brand overrides the template's colour/fonts/page/photo (layout stays).
     if (profile.brand) proj.data.design = applyBrandToResumeDesign(proj.data.design, profile.brand);

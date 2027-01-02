@@ -183,7 +183,8 @@ export function ResumePreview({ data, editing = false, commit }: {
   const tpl = getTemplate(data.templateId);
   const c = data.content;
   const dims = PAGE_DIMS[data.design.pageSize];
-  const isTech = tpl.id === 'technical';
+  const baseId = tpl.base ?? tpl.id;
+  const isTech = baseId === 'technical' || baseId === 'engineer';
   const ec: EditCtx = { on: editing && !!commit, commit: commit ?? (() => {}) };
 
   const headingFont = data.design.headingFont ?? data.design.fontFamily;
@@ -229,7 +230,7 @@ export function ResumePreview({ data, editing = false, commit }: {
   const twoCol = (data.design.columns ?? (tpl.layout === 'sidebar' ? 'two' : 'single')) === 'two';
   const sidebarSet = new Set(data.design.sidebarSections ?? (tpl.layout === 'sidebar' ? ['skills'] : []));
   const side = data.design.sidebarSide ?? 'left';
-  const cls = `paper tpl-${tpl.id}${twoCol ? ' two-col' : ''}${ec.on ? ' editing' : ''}`;
+  const cls = `paper tpl-${baseId}${twoCol ? ' two-col' : ''}${ec.on ? ' editing' : ''}`;
 
   if (twoCol) {
     const sideKeys = visible.filter((k) => sidebarSet.has(k));
