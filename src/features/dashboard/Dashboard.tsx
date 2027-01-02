@@ -3,7 +3,7 @@ import { waitingKind } from '../../connect/diya';
 import { useNavigate } from 'react-router-dom';
 import { useStore } from '../../state/store';
 import { TEMPLATES } from '../resume-studio/templates/registry';
-import { newResumeProject, newWebsiteProject, newCoverLetterProject, contentFromProfile, emptyContent } from '../../core/models/factory';
+import { newResumeProject, newWebsiteProject, newCoverLetterProject, contentFromProfile } from '../../core/models/factory';
 import { applyBrandToResumeDesign, applyBrandToCoverLetterDesign, applyBrandToWebsiteTheme } from '../../services/brand/brand';
 import { TemplateThumb, thumbContent } from '../resume-studio/TemplateThumb';
 import { WEB_TEMPLATES } from '../../services/website/templates';
@@ -54,7 +54,6 @@ export function Dashboard() {
   const fileRef = useRef<HTMLInputElement>(null);
 
   const hasProfile = profile.fullName.trim().length > 0;
-  const pickThumbC = useMemo(() => thumbContent(hasProfile ? contentFromProfile(profile) : emptyContent()), [hasProfile, profile]);
   // Galleries always look real — fall back to the sample so empty profiles still showcase well.
   const showcaseProfile = useMemo(() => (hasProfile ? profile : sampleProfile()), [hasProfile, profile]);
   const showcaseC = useMemo(() => thumbContent(contentFromProfile(showcaseProfile)), [showcaseProfile]);
@@ -146,6 +145,46 @@ export function Dashboard() {
 
 
   const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const hasWork = projects.length > 0;
+
+  const projectCards = (
+    <div className="grid-cards">
+      {projects.map((p: ProjectEnvelope) => (
+        <div key={p.id} className="card" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div className="row" style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
+            <div style={{ fontWeight: 700, lineHeight: 1.3 }}>{p.title}</div>
+            <span className="badge badge-coming-soon" style={{ textTransform: 'capitalize' }}>{p.type}</span>
+          </div>
+          <div className="faint" style={{ fontSize: 12.5 }}>
+            {'templateId' in (p.data as object) ? `${(p.data as { templateId: string }).templateId} · ` : ''}edited {relTime(p.updatedAt)}
+          </div>
+          <div className="row" style={{ marginTop: 'auto', gap: 6 }}>
+            <button className="btn btn-sm btn-primary" onClick={() => openProject(p)}>Open</button>
+            <button className="btn btn-sm btn-ghost btn-danger" onClick={() => setConfirmDelete(p.id)}><Icon name="trash" size={14} /></button>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+
+  const toolsDrawer = (
+    <div className="dash-actions">
+      <button className="btn" onClick={createCoverLetter}><Icon name="file" size={16} /> New cover letter</button>
+      <button className="btn" onClick={() => setImportDocx(true)}><Icon name="file" size={16} /> Import from Word</button>
+      <button className="btn" onClick={() => setImportPdf(true)}><Icon name="file" size={16} /> Rebuild from PDF</button>
+      <button className="btn" onClick={openResume}><Icon name="check" size={16} /> ATS X-ray</button>
+      <button className="btn" onClick={() => navigate('/pdf')}><Icon name="print" size={16} /> PDF Studio</button>
+      <button className="btn" onClick={() => navigate('/portfolio')}><Icon name="copy" size={16} /> Portfolio</button>
+      <button className="btn" onClick={() => navigate('/tracker')}><Icon name="check" size={16} /> Job Tracker</button>
+      <button className="btn" onClick={() => setPacketOpen(true)}><Icon name="download" size={16} /> Career packet</button>
+      <button className="btn" onClick={() => navigate('/assets')}><Icon name="file" size={16} /> Assets</button>
+      <button className="btn" onClick={() => navigate('/profile')}><Icon name="user" size={16} /> Career Profile</button>
+      <button className="btn" onClick={exportAll} disabled={!hasWork && !hasProfile}><Icon name="download" size={16} /> Back up everything</button>
+      <button className="btn" onClick={() => fileRef.current?.click()}><Icon name="upload" size={16} /> Restore backup</button>
+      {!hasWork && <button className="btn btn-ghost" onClick={loadSample}>Load sample data</button>}
+      <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) onRestoreFile(f); e.target.value = ''; }} />
+    </div>
+  );
 
   return (
     <div className="content dash">
@@ -184,6 +223,18 @@ export function Dashboard() {
       </header>
 
       {restoreMsg && <div className="card" style={{ padding: 12, margin: '16px 0 0' }}><span className="muted" style={{ fontSize: 13 }}>{restoreMsg}</span></div>}
+
+      {/* Your work first — returning users reach their documents and tools straight away */}
+      {hasWork && (
+        <section className="dash-section">
+          <div className="dash-section-head">
+            <h2>Your work <span className="dash-count">{projects.length}</span></h2>
+            <button className="btn btn-sm" onClick={() => scrollTo('dash-templates')}>Start something new</button>
+          </div>
+          {projectCards}
+          {toolsDrawer}
+        </section>
+      )}
 
       {/* Résumé templates — live gallery */}
       <section className="dash-section" id="dash-templates">
@@ -238,10 +289,10 @@ export function Dashboard() {
         </div>
       </section>
 
-      {/* Your work */}
-      <section className="dash-section">
-        <div className="dash-section-head"><h2>Your work {projects.length > 0 && <span className="dash-count">{projects.length}</span>}</h2></div>
-        {projects.length === 0 ? (
+      {/* New users explore the showroom first, then land here for tools */}
+      {!hasWork && (
+        <section className="dash-section">
+          <div className="dash-section-head"><h2>Your work</h2></div>
           <div className="card" style={{ padding: 28, textAlign: 'center' }}>
             <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 4 }}>Nothing here yet</div>
             <p className="muted" style={{ marginTop: 0 }}>Start from a template above, or load sample data to explore everything first.</p>
@@ -250,44 +301,9 @@ export function Dashboard() {
               <button className="btn" onClick={loadSample}>Load sample data</button>
             </div>
           </div>
-        ) : (
-          <div className="grid-cards">
-            {projects.map((p: ProjectEnvelope) => (
-              <div key={p.id} className="card" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 8 }}>
-                <div className="row" style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                  <div style={{ fontWeight: 700, lineHeight: 1.3 }}>{p.title}</div>
-                  <span className="badge badge-coming-soon" style={{ textTransform: 'capitalize' }}>{p.type}</span>
-                </div>
-                <div className="faint" style={{ fontSize: 12.5 }}>
-                  {'templateId' in (p.data as object) ? `${(p.data as { templateId: string }).templateId} · ` : ''}edited {relTime(p.updatedAt)}
-                </div>
-                <div className="row" style={{ marginTop: 'auto', gap: 6 }}>
-                  <button className="btn btn-sm btn-primary" onClick={() => openProject(p)}>Open</button>
-                  <button className="btn btn-sm btn-ghost btn-danger" onClick={() => setConfirmDelete(p.id)}><Icon name="trash" size={14} /></button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {/* Everything else, one drawer */}
-        <div className="dash-actions">
-          <button className="btn" onClick={createCoverLetter}><Icon name="file" size={16} /> New cover letter</button>
-          <button className="btn" onClick={() => setImportDocx(true)}><Icon name="file" size={16} /> Import from Word</button>
-          <button className="btn" onClick={() => setImportPdf(true)}><Icon name="file" size={16} /> Rebuild from PDF</button>
-          <button className="btn" onClick={openResume}><Icon name="check" size={16} /> ATS X-ray</button>
-          <button className="btn" onClick={() => navigate('/pdf')}><Icon name="print" size={16} /> PDF Studio</button>
-          <button className="btn" onClick={() => navigate('/portfolio')}><Icon name="copy" size={16} /> Portfolio</button>
-          <button className="btn" onClick={() => navigate('/tracker')}><Icon name="check" size={16} /> Job Tracker</button>
-          <button className="btn" onClick={() => setPacketOpen(true)}><Icon name="download" size={16} /> Career packet</button>
-          <button className="btn" onClick={() => navigate('/assets')}><Icon name="file" size={16} /> Assets</button>
-          <button className="btn" onClick={() => navigate('/profile')}><Icon name="user" size={16} /> Career Profile</button>
-          <button className="btn" onClick={exportAll} disabled={projects.length === 0 && !hasProfile}><Icon name="download" size={16} /> Back up everything</button>
-          <button className="btn" onClick={() => fileRef.current?.click()}><Icon name="upload" size={16} /> Restore backup</button>
-          {projects.length === 0 && <button className="btn btn-ghost" onClick={loadSample}>Load sample data</button>}
-          <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) onRestoreFile(f); e.target.value = ''; }} />
-        </div>
-      </section>
+          {toolsDrawer}
+        </section>
+      )}
 
       {/* Feature availability */}
       <section className="dash-section">
@@ -314,22 +330,26 @@ export function Dashboard() {
         />
       )}
 
-      {/* Template picker */}
+      {/* Template picker — the same live showroom, in a dialog */}
       {pickOpen && (
-        <div role="dialog" aria-modal="true" aria-label="Choose a template" onClick={() => setPickOpen(false)}
-          style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.45)', display: 'grid', placeItems: 'center', zIndex: 100, padding: 16 }}>
-          <div className="card" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 640, width: '100%', padding: 20, maxHeight: '86vh', overflow: 'auto' }}>
-            <div className="row" style={{ justifyContent: 'space-between', marginBottom: 12 }}>
-              <h3>Choose a template</h3>
+        <div className="dash dash-modal-back" role="dialog" aria-modal="true" aria-label="Choose a template" onClick={() => setPickOpen(false)}>
+          <div className="dash-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="dash-modal-head">
+              <div>
+                <h3>Choose a template</h3>
+                <p className="dash-modal-sub">Every one is a real, ATS-safe document — pick a starting point, change it any time.</p>
+              </div>
               <button className="btn btn-sm btn-ghost btn-icon" aria-label="Close" onClick={() => setPickOpen(false)}><Icon name="x" /></button>
             </div>
-            {!hasProfile && <p className="muted" style={{ fontSize: 13, marginTop: 0 }}>Tip: fill in your Career Profile first and new resumes start pre-filled. You can also start blank.</p>}
-            <div className="tpl-pick" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))' }}>
+            {!hasProfile && <p className="muted" style={{ fontSize: 13, margin: '0 0 14px' }}>Tip: fill in your Career Profile first and new résumés start pre-filled. You can also start blank.</p>}
+            <div className="dash-gallery">
               {TEMPLATES.map((t) => (
-                <button key={t.id} className="tpl-opt" onClick={() => createResume(t.id)}>
-                  <TemplateThumb templateId={t.id} content={pickThumbC} pageSize="a4" />
-                  <strong>{t.name}</strong>
-                  <span>{t.description}</span>
+                <button key={t.id} className="dash-tile" onClick={() => createResume(t.id)} title={t.description}>
+                  <div className="dash-tile-paper"><TemplateThumb templateId={t.id} content={showcaseC} pageSize="a4" /></div>
+                  <div className="dash-tile-foot">
+                    <span className="dash-tile-name">{t.name}</span>
+                    <span className="dash-tile-go">Use →</span>
+                  </div>
                 </button>
               ))}
             </div>

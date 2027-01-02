@@ -187,3 +187,61 @@
   .dash-stack .dash-paper { animation: none; }
   .dash-btn, .dash-tile, .dash-site { transition: none; }
 }
+
+/* ===========================================================================
+   Premium treatment carried into the studios.
+   Scoped to existing studio classes; controls keep the UI font so only the
+   headings and surfaces change. The live preview gets a designed backdrop so
+   the page feels like it is sitting on a studio desk, not flat grey.
+   ========================================================================== */
+
+/* Editorial section/panel/page headings in the display face */
+.panel-head,
+.page-head h1,
+.dash-modal-head h3 {
+  font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  letter-spacing: -0.01em;
+}
+.page-head h1 { font-weight: 600; font-size: 27px; }
+.panel-head { font-weight: 600; font-size: 16px; }
+/* Protect interactive controls that live inside heading bars. */
+.panel-head .btn, .panel-head input, .panel-head select, .panel-head textarea,
+.page-head .btn, .page-head input, .page-head select {
+  font-family: var(--font-ui);
+  letter-spacing: normal;
+}
+
+/* The preview desk — a soft, designed surface under the document */
+.studio-center {
+  background:
+    radial-gradient(120% 60% at 50% -10%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 60%),
+    var(--bg);
+}
+.preview-wrap { padding: 32px 24px 56px; }
+.preview-wrap .paper {
+  box-shadow: 0 24px 60px -24px rgba(15, 23, 42, 0.42), 0 6px 16px rgba(15, 23, 42, 0.12);
+}
+:root[data-theme='dark'] .studio-center {
+  background:
+    radial-gradient(120% 60% at 50% -10%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 60%),
+    var(--bg);
+}
+:root[data-theme='dark'] .preview-wrap .paper {
+  box-shadow: 0 28px 70px -22px rgba(0, 0, 0, 0.7), 0 6px 18px rgba(0, 0, 0, 0.4);
+}
+
+/* Premium picker / showroom dialog */
+.dash-modal-back {
+  position: fixed; inset: 0; z-index: 100; padding: 16px;
+  display: grid; place-items: center;
+  background: color-mix(in srgb, var(--dash-ink-3) 62%, transparent);
+  backdrop-filter: blur(6px);
+}
+.dash-modal {
+  width: 100%; max-width: 1080px; max-height: 88vh; overflow: auto;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 20px; padding: 24px; box-shadow: var(--shadow-lg);
+}
+.dash-modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin: 0 0 4px; }
+.dash-modal-head h3 { margin: 0; font-size: clamp(22px, 2.4vw, 28px); font-weight: 600; }
+.dash-modal-sub { color: var(--text-soft); font-size: 13.5px; margin: 4px 0 16px; max-width: 58ch; }

@@ -6,7 +6,7 @@ async function createResume(page: Page) {
   await page.getByRole('button', { name: 'Start a résumé' }).first().click();
   const dialog = page.getByRole('dialog', { name: 'Choose a template' });
   await expect(dialog).toBeVisible();
-  await dialog.locator('.tpl-opt').first().click();
+  await dialog.locator('.dash-tile').first().click();
   await expect(page).toHaveURL(/#\/resume\//);
   await expect(page.locator('.preview-wrap .paper').first()).toBeVisible();
 }
