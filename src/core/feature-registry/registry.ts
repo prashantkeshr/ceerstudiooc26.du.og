@@ -45,6 +45,7 @@ export const FEATURES: Feature[] = [
   { id: 'pdf-import', name: 'PDF → resume reconstruction', status: 'partial', note: 'Extracts the PDF text layer into an editable resume with a review step; layout not preserved.' },
   { id: 'linkedin-import', name: 'LinkedIn PDF import', status: 'partial', note: 'A LinkedIn "Save to PDF" export is auto-detected: the two columns are separated and Summary/Experience/Education/Skills mapped into an editable resume, with a review step. Local only.' },
   { id: 'job-tracker', name: 'Job application tracker', status: 'available', note: 'Track applications through a Saved → Applied → Interviewing → Offer → Closed pipeline with CTC, dates, links and notes; response-rate stats; JSON import/export. Stored locally in IndexedDB.' },
+  { id: 'salary-tools', name: 'Salary & CTC tools', status: 'available', note: 'On the Job Tracker: estimate monthly take-home from CTC (India new-regime tax, PF, gratuity breakdown) and a hike calculator. Transparent estimate, fully local.' },
   { id: 'ocr', name: 'OCR for scanned PDFs', status: 'partial', note: 'Optional, in-browser (tesseract.js); downloads a model on first use and may misread — review required.' },
   { id: 'asset-studio', name: 'Image & asset studio', status: 'available', note: 'Upload, organise & edit images (crop, rotate, flip, resize, round, compress); stored locally.' },
   { id: 'tests', name: 'Automated tests', status: 'available', note: 'Vitest unit suite for the core logic (run: npm test). Playwright e2e planned.' },

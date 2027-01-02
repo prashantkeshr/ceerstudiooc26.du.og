@@ -2,8 +2,75 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { ApplicationStatus, JobApplication } from '../../core/models/types';
 import { listApplications, saveApplication, deleteApplication } from '../../core/storage/db';
 import { STATUSES, statusColor, newApplication, trackerStats, groupByStatus } from '../../services/tracker/applications';
+import { estimateInHand, hikePct, DEFAULT_INHAND, type InHandOptions } from '../../services/tracker/salary';
 import { download, safeFilename } from '../../services/exports/backup';
 import { Icon } from '../../components/ui/Icon';
+
+const inr = (n: number) => '₹' + Math.round(n).toLocaleString('en-IN');
+
+function SalaryTools() {
+  const [ctc, setCtc] = useState(1500000);
+  const [opts, setOpts] = useState<InHandOptions>(DEFAULT_INHAND);
+  const [curr, setCurr] = useState(1500000);
+  const [next, setNext] = useState(1950000);
+  const r = useMemo(() => estimateInHand(ctc, opts), [ctc, opts]);
+  const hike = useMemo(() => hikePct(curr, next), [curr, next]);
+  const row = (label: string, value: number, sign = '') => (
+    <div className="row" style={{ justifyContent: 'space-between', fontSize: 13, padding: '3px 0' }}>
+      <span className="faint">{label}</span><span>{sign}{inr(value)}</span>
+    </div>
+  );
+  return (
+    <details className="card" style={{ padding: 0, marginBottom: 18 }}>
+      <summary style={{ padding: '12px 14px', cursor: 'pointer', fontWeight: 600, fontSize: 14 }}>Salary &amp; CTC tools <span className="faint" style={{ fontWeight: 400, fontSize: 12 }}>— estimate take-home &amp; compare hikes</span></summary>
+      <div className="panel-pad" style={{ padding: 14, borderTop: '1px solid var(--border)', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 18 }}>
+        <div>
+          <div className="field"><label>Annual CTC (₹)</label><input className="input" type="number" value={ctc} onChange={(e) => setCtc(+e.target.value)} /></div>
+          <div className="field"><label>Basic as % of CTC: {Math.round(opts.basicPct * 100)}%</label>
+            <input type="range" min={25} max={60} value={Math.round(opts.basicPct * 100)} onChange={(e) => setOpts({ ...opts, basicPct: +e.target.value / 100 })} style={{ width: '100%' }} />
+          </div>
+          <div className="field"><label>Income tax estimate</label>
+            <select className="select" value={opts.taxMode} onChange={(e) => setOpts({ ...opts, taxMode: e.target.value as InHandOptions['taxMode'] })}>
+              <option value="new-regime">India new regime (FY 2025-26)</option>
+              <option value="custom">Custom effective rate</option>
+              <option value="none">Don’t estimate tax</option>
+            </select>
+          </div>
+          {opts.taxMode === 'custom' && (
+            <div className="field"><label>Effective tax rate: {Math.round((opts.customTaxRate ?? 0) * 100)}%</label>
+              <input type="range" min={0} max={35} value={Math.round((opts.customTaxRate ?? 0) * 100)} onChange={(e) => setOpts({ ...opts, customTaxRate: +e.target.value / 100 })} style={{ width: '100%' }} />
+            </div>
+          )}
+          <label className="row" style={{ gap: 8, fontSize: 13, marginTop: 4 }}>
+            <input type="checkbox" checked={opts.employerPfInCtc} onChange={(e) => setOpts({ ...opts, employerPfInCtc: e.target.checked })} /> Employer PF is included in the CTC
+          </label>
+        </div>
+        <div>
+          <div style={{ fontSize: 12 }} className="faint">Estimated monthly in-hand</div>
+          <div style={{ fontSize: 28, fontWeight: 800, color: 'var(--accent)' }}>{inr(r.monthlyInHand)}</div>
+          <div className="faint" style={{ fontSize: 12, marginBottom: 8 }}>{inr(r.annualInHand)} a year</div>
+          {row('Basic', r.basic)}
+          {row('Employer PF (in CTC)', r.employerPf, '−')}
+          {row('Gratuity accrual', r.gratuity, '−')}
+          <div style={{ borderTop: '1px solid var(--border)', margin: '4px 0' }} />
+          {row('Gross', r.gross)}
+          {row('Employee PF', r.employeePf, '−')}
+          {row('Income tax (est.)', r.incomeTax, '−')}
+          {row('Professional tax', r.professionalTax, '−')}
+          <p className="faint" style={{ fontSize: 11, marginTop: 8, lineHeight: 1.4 }}>Rough estimate — actual pay depends on your exact structure, city, and declarations. Always verify against your offer letter or payslip.</p>
+        </div>
+        <div>
+          <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 6 }}>Hike calculator</div>
+          <div className="field"><label>Current CTC (₹)</label><input className="input" type="number" value={curr} onChange={(e) => setCurr(+e.target.value)} /></div>
+          <div className="field"><label>New / offered CTC (₹)</label><input className="input" type="number" value={next} onChange={(e) => setNext(+e.target.value)} /></div>
+          <div style={{ fontSize: 12 }} className="faint">Increase</div>
+          <div style={{ fontSize: 26, fontWeight: 800, color: hike >= 0 ? 'var(--ok, #15803d)' : 'var(--danger, #b91c1c)' }}>{hike >= 0 ? '+' : ''}{hike}%</div>
+          <div className="faint" style={{ fontSize: 12 }}>{inr(next - curr)} more per year</div>
+        </div>
+      </div>
+    </details>
+  );
+}
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return <div className="field"><label>{label}</label>{children}</div>;
@@ -85,6 +152,8 @@ export function JobTracker() {
           </div>
         </div>
       </div>
+
+      <SalaryTools />
 
       {apps.length > 0 && (
         <div className="row" style={{ gap: 10, flexWrap: 'wrap', marginBottom: 18 }}>
