@@ -1,14 +1,50 @@
 import { describe, it, expect } from 'vitest';
-import { WEB_TEMPLATES, webLayout } from '../services/website/templates';
+import { WEB_TEMPLATES, webLayout, isRichTemplate } from '../services/website/templates';
 import { buildCss, buildScript, renderPreviewHtml, generateSiteFiles } from '../services/website/generate';
 import { emptyProfile, newWebsiteProject } from '../core/models/factory';
 import type { PortfolioProject } from '../core/models/types';
 
 describe('website templates', () => {
-  it('offers at least 8 templates with unique ids', () => {
-    expect(WEB_TEMPLATES.length).toBeGreaterThanOrEqual(8);
+  it('offers at least 13 templates with unique ids', () => {
+    expect(WEB_TEMPLATES.length).toBeGreaterThanOrEqual(13);
     const ids = WEB_TEMPLATES.map((t) => t.id);
     expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('flags the rich portfolio templates and applies their signature theme', () => {
+    expect(isRichTemplate('devfolio')).toBe(true);
+    expect(isRichTemplate('lumen')).toBe(true);
+    expect(isRichTemplate('standard')).toBe(false);
+    const dark = newWebsiteProject({ title: 'S', templateId: 'devfolio', profile: emptyProfile() }).data;
+    expect(dark.theme.dark).toBe(true);
+    expect(dark.theme.accent).toBe('#7c6cff');
+    const light = newWebsiteProject({ title: 'S', templateId: 'lumen', profile: emptyProfile() }).data;
+    expect(light.theme.dark).toBe(false);
+  });
+
+  it('seeds editable rich sections and renders them', () => {
+    const d = newWebsiteProject({ title: 'S', templateId: 'cosmos', profile: emptyProfile() }).data;
+    expect(d.stats?.length).toBeGreaterThan(0);
+    expect(d.services?.length).toBeGreaterThan(0);
+    expect(d.process?.length).toBeGreaterThan(0);
+    expect(d.testimonials?.length).toBeGreaterThan(0);
+    expect(d.skillBars?.length).toBeGreaterThan(0);
+    expect(d.sections.some((s) => s.key === 'stats')).toBe(true);
+    const html = renderPreviewHtml(d);
+    expect(html).toContain('hero rhero');           // two-column hero
+    expect(html).toContain('class="stat-strip"');  // stats
+    expect(html).toContain('class="bars"');         // skill bars
+    expect(html).toContain('class="svc-grid"');     // services
+    expect(html).toContain('class="proc"');         // process timeline
+    expect(html).toContain('class="quote-grid"');   // testimonials
+    expect(html).toContain('rich');                 // body carries the rich flag
+  });
+
+  it('emits a colour skin for every rich template', () => {
+    const css = buildCss(newWebsiteProject({ title: 'S', templateId: 'devfolio', profile: emptyProfile() }).data);
+    for (const id of ['devfolio', 'nebula', 'cosmos', 'lumen', 'onyx']) {
+      expect(css).toContain(`.site-${id}`);
+    }
   });
 
   it('maps ids to a known layout and falls back to standard', () => {

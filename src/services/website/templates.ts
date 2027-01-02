@@ -10,6 +10,13 @@ export interface WebTemplateDef {
   name: string;
   desc: string;
   layout: WebLayout;
+  /** Rich templates use the full-width, two-column hero and the stat / service
+   * / process / testimonial sections (a complete portfolio landing page). */
+  rich?: boolean;
+  /** Rich templates default to a dark or light canvas. */
+  dark?: boolean;
+  /** A signature accent that suits the skin (applied on creation). */
+  accent?: string;
 }
 
 export const WEB_TEMPLATES: WebTemplateDef[] = [
@@ -21,10 +28,24 @@ export const WEB_TEMPLATES: WebTemplateDef[] = [
   { id: 'terminal', name: 'Terminal', desc: 'Dark, monospace — a developer look.', layout: 'standard' },
   { id: 'editorial', name: 'Editorial', desc: 'Serif magazine styling with rules.', layout: 'standard' },
   { id: 'aside', name: 'Dark Sidebar', desc: 'Fixed dark sidebar with light type.', layout: 'sidebar' },
+  // Rich portfolio landing pages (full-width hero, stats + services + process + quotes).
+  { id: 'devfolio', name: 'Devfolio', desc: 'Dark violet developer landing with a code card.', layout: 'standard', rich: true, dark: true, accent: '#7c6cff' },
+  { id: 'nebula', name: 'Nebula', desc: 'Deep-teal, card-based, glowing panels.', layout: 'standard', rich: true, dark: true, accent: '#22d3ee' },
+  { id: 'cosmos', name: 'Cosmos', desc: 'Purple space gradient, playful and bold.', layout: 'standard', rich: true, dark: true, accent: '#a855f7' },
+  { id: 'lumen', name: 'Lumen', desc: 'Light glassmorphism, soft and premium.', layout: 'standard', rich: true, dark: false, accent: '#6366f1' },
+  { id: 'onyx', name: 'Onyx', desc: 'Minimal near-black with one bold accent.', layout: 'standard', rich: true, dark: true, accent: '#3b82f6' },
 ];
 
 const byId = new Map(WEB_TEMPLATES.map((t) => [t.id, t]));
 
 export function webLayout(templateId: string): WebLayout {
   return byId.get(templateId)?.layout ?? 'standard';
+}
+
+export function webTemplate(templateId: string): WebTemplateDef | undefined {
+  return byId.get(templateId);
+}
+
+export function isRichTemplate(templateId: string): boolean {
+  return !!byId.get(templateId)?.rich;
 }

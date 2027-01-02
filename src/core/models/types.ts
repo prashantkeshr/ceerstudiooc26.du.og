@@ -236,7 +236,18 @@ export type ProjectType = 'resume' | 'cover-letter' | 'portfolio' | 'website';
 
 // --- Website builder ----------------------------------------------------
 
-export type WebsiteSectionKey = 'about' | 'skills' | 'experience' | 'education' | 'projects' | 'contact';
+export type WebsiteSectionKey = 'about' | 'skills' | 'experience' | 'education' | 'projects' | 'contact' | 'stats' | 'services' | 'process' | 'testimonials';
+
+/** A headline number shown in a stat strip, e.g. "4+" / "Years Experience". */
+export interface WebsiteStat { value: string; label: string }
+/** A service/offering card, e.g. "UI/UX Design" + a one-line description. */
+export interface WebsiteService { title: string; desc: string }
+/** A step in the "how I work" timeline. */
+export interface WebsiteProcessStep { title: string; desc: string }
+/** A client quote with attribution. */
+export interface WebsiteTestimonial { quote: string; name: string; role: string }
+/** A skill with a 0–100 proficiency level, rendered as a bar. */
+export interface WebsiteSkillBar { name: string; level: number }
 
 export interface WebsiteSectionCfg {
   key: WebsiteSectionKey;
@@ -253,13 +264,20 @@ export interface WebsiteSEO {
 export interface WebsiteData {
   templateId: string;
   theme: { accent: string; font: FontKey; dark: boolean; showPhoto?: boolean; motion?: 'none' | 'subtle' | 'dynamic' };
-  hero: { headline: string; tagline: string };
+  hero: { headline: string; tagline: string; eyebrow?: string };
   about: string;
   sections: WebsiteSectionCfg[];
   /** Self-contained snapshot of the reusable content at creation (editable). */
   snapshot: ResumeContent;
   projects: PortfolioProject[];
   seo: WebsiteSEO;
+  /** Optional rich-template content (stat strip, services, process, quotes,
+   * skill bars). All editable; seeded with sensible defaults on creation. */
+  stats?: WebsiteStat[];
+  services?: WebsiteService[];
+  process?: WebsiteProcessStep[];
+  testimonials?: WebsiteTestimonial[];
+  skillBars?: WebsiteSkillBar[];
 }
 
 export type WebsiteProject = ProjectEnvelope<WebsiteData> & { type: 'website' };
